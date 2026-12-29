@@ -9,4 +9,5 @@
   <string name="InstantViewShowOriginal">نمایش متن اصلی</string>
   <string name="InstantViewTranslating">در حال ترجمه…</string>
   <string name="InstantViewTranslateFailed">ترجمه ناموفق بود.</string>
+  <string name="RichMessageOpen">مشاهده‌ی پست کامل</string>
 </resources>

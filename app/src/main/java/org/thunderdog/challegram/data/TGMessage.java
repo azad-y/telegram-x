@@ -108,6 +108,7 @@ import org.thunderdog.challegram.tool.Screen;
 import org.thunderdog.challegram.tool.Strings;
 import org.thunderdog.challegram.tool.UI;
 import org.thunderdog.challegram.tool.Views;
+import org.thunderdog.challegram.ui.InstantViewController;
 import org.thunderdog.challegram.ui.FeatureToggles;
 import org.thunderdog.challegram.ui.MessagesController;
 import org.thunderdog.challegram.ui.TranslationControllerV2;
@@ -8150,9 +8151,48 @@ public abstract class TGMessage implements InvalidateContentProvider, TdlibDeleg
       @Override
       public boolean onUrlClick (View view, String link, boolean promptUser, @NonNull TdlibUi.UrlOpenParameters openParameters) {
         trackSponsoredMessageClicked();
+        if (RichMessages.OPEN_LINK.equals(link) && msg.content.getConstructor() == TdApi.MessageRichMessage.CONSTRUCTOR) {
+          openRichMessage((TdApi.MessageRichMessage) msg.content);
+          return true;
+        }
         return false;
       }
     };
+  }
+
+  private void openRichMessage (TdApi.MessageRichMessage content) {
+    if (content.message.isFull) {
+      showRichMessage(content.message);
+      return;
+    }
+    tdlib.send(new TdApi.GetFullRichMessage(msg.chatId, msg.id), (richMessage, error) -> runOnUiThreadOptional(() -> {
+      if (error != null) {
+        UI.showError(error);
+      } else {
+        showRichMessage(richMessage);
+      }
+    }));
+  }
+
+  private void showRichMessage (TdApi.RichMessage richMessage) {
+    TdApi.WebPageInstantView instantView = new TdApi.WebPageInstantView();
+    instantView.blocks = RichMessages.prepare(richMessage.blocks);
+    instantView.isRtl = richMessage.isRtl;
+    instantView.isFull = true;
+    TdApi.LinkPreview source = new TdApi.LinkPreview();
+    source.url = source.displayUrl = "";
+    source.siteName = tdlib.chatTitle(msg.chatId);
+    InstantViewController controller = new InstantViewController(controller().context(), tdlib);
+    InstantViewController.Args args = new InstantViewController.Args(source, instantView, null);
+    args.isLocal = true;
+    controller.setArguments(args);
+    try {
+      controller.show();
+    } catch (Throwable t) {
+      Log.e("Unable to open rich message", t);
+      UI.showToast(R.string.InstantViewError, Toast.LENGTH_SHORT);
+      controller.destroy();
+    }
   }
 
   @Nullable
@@ -8850,8 +8890,10 @@ public abstract class TGMessage implements InvalidateContentProvider, TdlibDeleg
         case TdApi.MessageGiveaway.CONSTRUCTOR: {
           return new TGMessageGiveaway(context, msg, (TdApi.MessageGiveaway) content);
         }
+        case TdApi.MessageRichMessage.CONSTRUCTOR: {
+          return new TGMessageText(context, msg, (TdApi.MessageRichMessage) content);
+        }
         // unsupported
-        case TdApi.MessageRichMessage.CONSTRUCTOR:
         case TdApi.MessageInvoice.CONSTRUCTOR:
         case TdApi.MessagePassportDataSent.CONSTRUCTOR:
         case TdApi.MessageStory.CONSTRUCTOR:

@@ -9,4 +9,5 @@
   <string name="InstantViewShowOriginal">Show original</string>
   <string name="InstantViewTranslating">Translating…</string>
   <string name="InstantViewTranslateFailed">Translation failed.</string>
+  <string name="RichMessageOpen">View full post</string>
 </resources>

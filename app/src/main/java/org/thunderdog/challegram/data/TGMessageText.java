@@ -167,6 +167,18 @@ public class TGMessageText extends TGMessage {
     this(context, msg, new TdApi.MessageText(text, null, null), null);
   }
 
+  public TGMessageText (MessagesManager context, TdApi.Message msg, TdApi.MessageRichMessage richMessage) {
+    super(context, msg);
+    this.currentMessageText = new TdApi.MessageText(buildRichText(richMessage), null, null);
+    setText(currentMessageText.text, false);
+  }
+
+  // Protected posts stay text only, as the reader would allow saving their media
+  private TdApi.FormattedText buildRichText (TdApi.MessageRichMessage richMessage) {
+    TdApi.FormattedText text = RichMessages.toText(richMessage.message);
+    return msg.canBeSaved ? RichMessages.withOpenButton(text) : text;
+  }
+
   public TdApi.File getTargetFile () {
     return linkPreview != null ? linkPreview.getTargetFile() : null;
   }
@@ -497,6 +509,10 @@ public class TGMessageText extends TGMessage {
 
   @Override
   protected boolean onMessageContentChanged (TdApi.Message message, TdApi.MessageContent oldContent, TdApi.MessageContent newContent, boolean isBottomMessage) {
+    if (newContent.getConstructor() == TdApi.MessageRichMessage.CONSTRUCTOR) {
+      updateMessageContent(msg, newContent, isBottomMessage);
+      return true;
+    }
     TdApi.MessageText oldMessageText = Td.isText(oldContent) ? (TdApi.MessageText) oldContent : null;
     TdApi.MessageText newMessageText = Td.isText(newContent) ? (TdApi.MessageText) newContent : null;
     if (!Td.equalsTo(Td.textOrCaption(oldContent), Td.textOrCaption(newContent)) ||
@@ -514,7 +530,14 @@ public class TGMessageText extends TGMessage {
   @Override
   protected boolean updateMessageContent (TdApi.Message message, TdApi.MessageContent newContent, boolean isBottomMessage) {
     this.msg.content = newContent;
-    TdApi.MessageText newText = Td.isText(newContent) ? (TdApi.MessageText) newContent : new TdApi.MessageText(Td.textOrCaption(newContent), null, null);
+    TdApi.MessageText newText;
+    if (Td.isText(newContent)) {
+      newText = (TdApi.MessageText) newContent;
+    } else if (newContent.getConstructor() == TdApi.MessageRichMessage.CONSTRUCTOR) {
+      newText = new TdApi.MessageText(buildRichText((TdApi.MessageRichMessage) newContent), null, null);
+    } else {
+      newText = new TdApi.MessageText(Td.textOrCaption(newContent), null, null);
+    }
     this.currentMessageText = newText;
     if (!isBeingEdited()) {
       boolean textChanged = setText(newText.text, false);
