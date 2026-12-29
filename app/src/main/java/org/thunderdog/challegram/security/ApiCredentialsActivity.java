@@ -5,7 +5,6 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.graphics.drawable.StateListDrawable;
@@ -32,6 +31,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import org.thunderdog.challegram.R;
+import org.thunderdog.challegram.tool.Fonts;
 
 import java.util.Locale;
 
@@ -196,12 +196,13 @@ public class ApiCredentialsActivity extends Activity {
     view.setText(res);
     view.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
     view.setTextColor(color);
+    view.setTypeface(Fonts.getRobotoRegular());
     return view;
   }
 
   private TextView textButton (int res) {
     TextView view = text(res, 14, primary);
-    view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+    view.setTypeface(Fonts.getRobotoMedium());
     view.setGravity(Gravity.CENTER);
     view.setMinHeight(dp(40));
     view.setPadding(dp(12), dp(8), dp(12), dp(8));
@@ -215,10 +216,11 @@ public class ApiCredentialsActivity extends Activity {
     EditText editText = new EditText(this);
     editText.setHint(hint);
     editText.setInputType(inputType);
-    editText.setSingleLine(true);
+    editText.setSingleLine(true); // before the typeface, which password types replace
     editText.setFilters(new InputFilter[] {new InputFilter.LengthFilter(maxLength)});
     editText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
     editText.setTextColor(onSurface);
+    editText.setTypeface(Fonts.getRobotoRegular());
     editText.setHintTextColor(onSurfaceVariant);
     editText.setTextDirection(View.TEXT_DIRECTION_LTR);
 

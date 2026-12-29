@@ -102,14 +102,15 @@ public class Fonts {
   private static final boolean LOAD_MONO = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S;
   public static final boolean FORCE_BUILTIN_MONO = LOAD_MONO && Device.IS_SAMSUNG;
 
+  // The "Roboto" names are kept, the built-in text font is Vazirmatn
   public static Typeface getRobotoRegular () {
-    return robotoRegular != null ? robotoRegular : (robotoRegular = loadFont("fonts/Roboto-Regular.ttf", () ->
+    return robotoRegular != null ? robotoRegular : (robotoRegular = loadFont("fonts/Vazirmatn-UI-Regular.ttf", () ->
       LOAD_SANS ? loadSystemFont("sans-serif", Typeface.NORMAL, Typeface.DEFAULT) : Typeface.DEFAULT
     ));
   }
 
   public static Typeface getRobotoBold () {
-    return robotoBold != null ? robotoBold : (robotoBold = loadFont("fonts/Roboto-Bold.ttf", () -> {
+    return robotoBold != null ? robotoBold : (robotoBold = loadFont("fonts/Vazirmatn-UI-Bold.ttf", () -> {
       if (LOAD_SANS) {
         return loadSystemFont("sans-serif", Typeface.BOLD, Typeface.DEFAULT_BOLD);
       } else {
@@ -119,7 +120,7 @@ public class Fonts {
   }
 
   public static Typeface getRobotoMedium () {
-    return robotoMedium != null ? robotoMedium : (robotoMedium = loadFont("fonts/Roboto-Medium.ttf", () -> {
+    return robotoMedium != null ? robotoMedium : (robotoMedium = loadFont("fonts/Vazirmatn-UI-Medium.ttf", () -> {
       if (LOAD_SANS) {
         Typeface typeface = loadSystemFont("sans-serif-light", Typeface.BOLD, null);
         return typeface != null ? typeface : loadSystemFont("sans-serif-medium", Typeface.NORMAL, Typeface.DEFAULT_BOLD);
@@ -130,9 +131,11 @@ public class Fonts {
   }
 
   public static Typeface getRobotoItalic () {
-    return robotoItalic != null ? robotoItalic : (robotoItalic = loadFont("fonts/Roboto-Italic.ttf", () ->
-      LOAD_SANS ? loadSystemFont("sans-serif", Typeface.ITALIC, Typeface.defaultFromStyle(Typeface.ITALIC)) : Typeface.defaultFromStyle(Typeface.ITALIC)
-    ));
+    // Vazirmatn has no italic, so the system slants it
+    return robotoItalic != null ? robotoItalic : (robotoItalic = Settings.instance().useSystemFonts() ?
+      LOAD_SANS ? loadSystemFont("sans-serif", Typeface.ITALIC, Typeface.defaultFromStyle(Typeface.ITALIC)) : Typeface.defaultFromStyle(Typeface.ITALIC) :
+      Typeface.create(getRobotoRegular(), Typeface.ITALIC)
+    );
   }
 
   public static Typeface getRobotoMono () {

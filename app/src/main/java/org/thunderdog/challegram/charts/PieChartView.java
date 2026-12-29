@@ -1,12 +1,12 @@
 package org.thunderdog.challegram.charts;
 
+import org.thunderdog.challegram.tool.Fonts;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
-import android.graphics.Typeface;
 import android.os.Build;
 import android.text.TextPaint;
 import android.view.HapticFeedbackConstants;
@@ -51,7 +51,7 @@ public class PieChartView extends StackLinearChartView<PieChartViewData> {
         textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         textPaint.setTextAlign(Paint.Align.CENTER);
         textPaint.setColor(Color.WHITE);
-        textPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        textPaint.setTypeface(Fonts.getRobotoMedium());
         canCaptureChartSelection = true;
     }
 

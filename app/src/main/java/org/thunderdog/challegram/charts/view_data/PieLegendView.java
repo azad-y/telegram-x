@@ -1,7 +1,7 @@
 package org.thunderdog.challegram.charts.view_data;
 
+import org.thunderdog.challegram.tool.Fonts;
 import android.content.Context;
-import android.graphics.Typeface;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -24,7 +24,7 @@ public class PieLegendView extends LegendSignatureView {
         signature.getLayoutParams().width = Screen.dp(96);
         root.addView(value = new TextView(getContext()));
         addView(root);
-        value.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        value.setTypeface(Fonts.getRobotoMedium());
 
         setPadding(Screen.dp(12), Screen.dp(12), Screen.dp(12), Screen.dp(12));
         chevron.setVisibility(View.GONE);

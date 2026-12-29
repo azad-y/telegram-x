@@ -18,7 +18,6 @@ import android.content.Context;
 import android.content.pm.ActivityInfo;
 import android.graphics.Canvas;
 import android.graphics.RectF;
-import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.os.SystemClock;
 import android.text.SpannableStringBuilder;
@@ -433,7 +432,7 @@ public class CallController extends ViewController<CallController.Arguments> imp
     nameView.setSingleLine(true);
     nameView.setTextColor(0xffffffff);
     nameView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 40);
-    nameView.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
+    nameView.setTypeface(Fonts.getRobotoRegular());
     Views.setSimpleShadow(nameView);
     nameView.setEllipsize(TextUtils.TruncateAt.END);
     nameView.setLayoutParams(params);
@@ -441,7 +440,7 @@ public class CallController extends ViewController<CallController.Arguments> imp
 
     nameTextPaint = new TextPaint();
     nameTextPaint.setTextSize(Screen.dp(40));
-    nameTextPaint.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
+    nameTextPaint.setTypeface(Fonts.getRobotoRegular());
     emojiStatusHelper = new EmojiStatusHelper(tdlib, nameView, null);
 
     params = FrameLayoutFix.newParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
