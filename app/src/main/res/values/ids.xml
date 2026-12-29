@@ -508,6 +508,7 @@
   <item type="id" name="btn_callSettings" />
   <item type="id" name="btn_privacySettings" />
   <item type="id" name="btn_languageSettings" />
+  <item type="id" name="btn_removeApiCredentials" />
   <item type="id" name="btn_stickerSettings" />
   <item type="id" name="btn_themeSettings" />
   <item type="id" name="btn_tweakSettings" />

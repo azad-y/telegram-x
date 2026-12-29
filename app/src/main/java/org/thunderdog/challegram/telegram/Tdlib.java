@@ -79,6 +79,7 @@ import org.thunderdog.challegram.tool.Strings;
 import org.thunderdog.challegram.tool.TGCountry;
 import org.thunderdog.challegram.tool.UI;
 import org.thunderdog.challegram.ui.EditRightsController;
+import org.thunderdog.challegram.security.ApiCredentials;
 import org.thunderdog.challegram.unsorted.AppContext;
 import org.thunderdog.challegram.unsorted.DeviceTokenRetrieverInstance;
 import org.thunderdog.challegram.unsorted.Passcode;
@@ -330,9 +331,25 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
       }, timeout);
     }
 
-    public void init () {
+    private boolean awaitingCredentials;
+
+    public synchronized void init () {
       if (initializationTime != 0)
         return;
+      ApiCredentials.Value credentials = ApiCredentials.get(AppContext.get());
+      if (credentials == null) {
+        if (!awaitingCredentials) {
+          awaitingCredentials = true;
+          ApiCredentials.whenAvailable(AppContext.get(), () -> {
+            if (tdlib.ownsClient(client)) {
+              init();
+            }
+          });
+        }
+        return;
+      }
+      tdlib.parameters.apiId = credentials.apiId;
+      tdlib.parameters.apiHash = credentials.apiHash;
       initializationTime = SystemClock.uptimeMillis();
       long time = SystemClock.uptimeMillis();
       StackTraceElement[] stackTrace = new RuntimeException().getStackTrace();
@@ -560,8 +577,8 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
         false,
         false,
         false,
-        BuildConfig.TELEGRAM_API_ID,
-        BuildConfig.TELEGRAM_API_HASH,
+        0, // set from ApiCredentials
+        "",
         null, null, null, // updateParameters
         U.getVersionName()
       );
@@ -573,8 +590,8 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
         true,
         true,
         true,
-        BuildConfig.TELEGRAM_API_ID,
-        BuildConfig.TELEGRAM_API_HASH,
+        0, // set from ApiCredentials
+        "",
         null, null, null, // updateParameters
         U.getVersionName()
       );

@@ -484,8 +484,6 @@ android {
 
     buildConfigInt("TARGET_SDK_INT", config.build.targetSdkVersion)
 
-    buildConfigInt("TELEGRAM_API_ID", config.telegramApiId)
-    buildConfigString("TELEGRAM_API_HASH", config.telegramApiHash)
 
     buildConfigString("TELEGRAM_RESOURCES_CHANNEL", Telegram.RESOURCES_CHANNEL)
     buildConfigString("TELEGRAM_UPDATES_CHANNEL", Telegram.UPDATES_CHANNEL)

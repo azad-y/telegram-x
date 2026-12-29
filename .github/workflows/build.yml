@@ -1,0 +1,112 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_id:
+        description: Package name. Keep it the same for every build
+        required: true
+        default: ir.azad.tgx
+      app_name:
+        description: App name
+        required: true
+        default: Telegram X
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      TERM: xterm
+      APP_ID: ${{ inputs.app_id }}
+      APP_NAME: ${{ inputs.app_name }}
+    steps:
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+
+      # Actions are pinned by full commit SHA, since this job reads the signing secrets
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          lfs: true
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Install native tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm
+          prop () { scripts/read-property.sh version.properties "$1"; }
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" --install "platforms;$(prop version.sdk_package)" "build-tools;$(prop version.build_tools)" \
+            "ndk;$(prop version.ndk_primary)" "cmake;$(prop version.cmake)"
+          scripts/setup-rust.sh
+
+      - name: Write signing configuration
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          GOOGLE_SERVICES_BASE64: ${{ secrets.GOOGLE_SERVICES_BASE64 }}
+          RUST_DIR: /home/runner/.rustup
+        run: |
+          python3 -I - <<'PY'
+          import base64, os, sys
+          env = os.environ
+          for name in ("KEYSTORE_BASE64", "KEYSTORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD"):
+              if not env.get(name):
+                  sys.exit("Missing secret: " + name)
+          temp = env["RUNNER_TEMP"]
+          def write(path, data):
+              with open(path, "wb") as f:
+                  f.write(data)
+          def properties(path, values):
+              def escape(v):
+                  return v.replace("\\", "\\\\").replace("\n", "").replace("\r", "")
+              write(path, "".join(f"{k}={escape(v)}\n" for k, v in values.items()).encode("latin-1", "backslashreplace"))
+          write(temp + "/release.keystore", base64.b64decode(env["KEYSTORE_BASE64"]))
+          properties(temp + "/keystore.properties", {
+              "keystore.file": temp + "/release.keystore",
+              "keystore.password": env["KEYSTORE_PASSWORD"],
+              "key.alias": env["KEY_ALIAS"],
+              "key.password": env["KEY_PASSWORD"],
+          })
+          local = {
+              "sdk.dir": env["ANDROID_HOME"],
+              "rust.dir": env.get("RUSTUP_HOME") or env["RUST_DIR"],
+              "keystore.file": temp + "/keystore.properties",
+              "app.id": env["APP_ID"],
+              "app.name": env["APP_NAME"],
+              "app.download_url": "https://github.com/" + env["GITHUB_REPOSITORY"],
+              "app.sources_url": "https://github.com/" + env["GITHUB_REPOSITORY"],
+          }
+          if env.get("GOOGLE_SERVICES_BASE64"):
+              write("google-services.local.json", base64.b64decode(env["GOOGLE_SERVICES_BASE64"]))
+              local["google_services.file"] = "google-services.local.json"
+          else:
+              # Without Firebase there are no push notifications
+              local["app.experimental"] = "true"
+          properties("local.properties", local)
+          PY
+
+      - name: Build
+        run: ./gradlew :app:assembleLatestRelease -Pabi=arm64
+
+      - name: Remove signing files
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.keystore" "$RUNNER_TEMP/keystore.properties" local.properties google-services.local.json
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: apk
+          path: app/build/outputs/apk/**/*.apk
+          if-no-files-found: error

@@ -31,6 +31,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.drinkless.tdlib.TdApi;
+import org.thunderdog.challegram.security.ApiCredentials;
 import org.thunderdog.challegram.BuildConfig;
 import org.thunderdog.challegram.N;
 import org.thunderdog.challegram.R;
@@ -732,6 +733,10 @@ public class SettingsController extends ViewController<Void> implements
       items.add(new ListItem(ListItem.TYPE_SEPARATOR));
     }
     items.add(new ListItem(ListItem.TYPE_SETTING, R.id.btn_languageSettings, R.drawable.baseline_language_24, R.string.Language));
+    if (ApiCredentials.isStored(context)) {
+      items.add(new ListItem(ListItem.TYPE_SEPARATOR));
+      items.add(new ListItem(ListItem.TYPE_SETTING, R.id.btn_removeApiCredentials, R.drawable.baseline_delete_24, R.string.ApiCredentialsRemove));
+    }
     items.add(new ListItem(ListItem.TYPE_SHADOW_BOTTOM));
 
     items.add(new ListItem(ListItem.TYPE_SHADOW_TOP));
@@ -1256,6 +1261,11 @@ public class SettingsController extends ViewController<Void> implements
           UI.copyText(Long.toString(selfId), R.string.CopiedMyUserId);
         }
         return true;
+      });
+    } else if (viewId == R.id.btn_removeApiCredentials) {
+      showConfirm(Lang.getString(R.string.ApiCredentialsRemoveConfirm), Lang.getString(R.string.ApiCredentialsRemove), () -> {
+        ApiCredentials.delete(context);
+        UI.showToast(R.string.ApiCredentialsRemoved, android.widget.Toast.LENGTH_LONG);
       });
     } else if (viewId == R.id.btn_languageSettings) {
       navigateTo(new SettingsLanguageController(context, tdlib));

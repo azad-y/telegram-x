@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+  <string name="ApiCredentialsTitle">Telegram API credentials</string>
+  <string name="ApiCredentialsInfo">Enter your own api_id and api_hash from my.telegram.org. They are encrypted on this device.</string>
+  <string name="ApiCredentialsRejected">Telegram rejected these API credentials. Enter the correct ones, then open the app again.</string>
+  <string name="ApiCredentialsId">API ID</string>
+  <string name="ApiCredentialsHash">API hash</string>
+  <string name="ApiCredentialsSave">Save</string>
+  <string name="ApiCredentialsInvalid">API ID must be a number and API hash must be 32 hexadecimal characters.</string>
+  <string name="ApiCredentialsSaveFailed">Could not save. Try again.</string>
+  <string name="ApiCredentialsReopen">Saved. Open the app again.</string>
+  <string name="ApiCredentialsRemove">Remove API credentials</string>
+  <string name="ApiCredentialsRemoveConfirm">Remove the saved API credentials from this device? The current values stay in use until the app is closed. You will be asked for them on the next start, and notifications stop until then.</string>
+  <string name="ApiCredentialsRemoved">Removed. The current values stay in use until the app is closed.</string>
+</resources>

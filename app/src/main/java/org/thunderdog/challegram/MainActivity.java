@@ -57,6 +57,8 @@ import org.thunderdog.challegram.telegram.LiveLocationManager;
 import org.thunderdog.challegram.telegram.Tdlib;
 import org.thunderdog.challegram.telegram.TdlibAccount;
 import org.thunderdog.challegram.telegram.TdlibBadgeCounter;
+import org.thunderdog.challegram.security.ApiCredentials;
+import org.thunderdog.challegram.security.ApiCredentialsActivity;
 import org.thunderdog.challegram.telegram.TdlibContext;
 import org.thunderdog.challegram.telegram.TdlibManager;
 import org.thunderdog.challegram.telegram.TdlibNotificationChannelGroup;
@@ -1770,6 +1772,9 @@ public class MainActivity extends BaseActivity implements GlobalAccountListener,
     CallProblems.refresh(tdlib);
     super.onResume();
     Log.i("MainActivity.onResume");
+    if (ApiCredentials.get(this) == null) {
+      startActivity(new Intent(this, ApiCredentialsActivity.class));
+    }
     if (pendingAnswerIntent != null) {
       Intent intent = pendingAnswerIntent;
       pendingAnswerIntent = null;

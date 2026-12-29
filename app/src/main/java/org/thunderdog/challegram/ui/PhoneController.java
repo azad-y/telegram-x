@@ -1410,6 +1410,10 @@ public class PhoneController extends EditBaseController<Void> implements Setting
             break;
           }
           case TdApi.Error.CONSTRUCTOR: {
+            if (((TdApi.Error) object).message.contains("API_ID_INVALID")) {
+              context.startActivity(new android.content.Intent(context, org.thunderdog.challegram.security.ApiCredentialsActivity.class)
+                .putExtra(org.thunderdog.challegram.security.ApiCredentialsActivity.EXTRA_REPLACE, true));
+            }
             HelpInfo help = handleRichError(phone, (TdApi.Error) object);
             if (help != null) {
               CharSequence message = Lang.getMarkdownString(this, help.info, TD.toErrorString(help.error));
