@@ -2867,7 +2867,7 @@ public class TD {
   }
 
   public static boolean shouldSplitDatesByMonth (int anchorMode, int prevDate, int sourceDate) {
-    return anchorMode == 0 && !DateUtils.isSameMonth(sourceDate, prevDate);
+    return anchorMode == 0 && !org.thunderdog.challegram.util.JalaliCalendar.isSameMonth(sourceDate, prevDate);
   }
 
   public static boolean getCallNeedsFlashing (TdApi.Call call) {

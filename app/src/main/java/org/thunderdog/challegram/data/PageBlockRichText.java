@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.data;
 
+import org.thunderdog.challegram.unsorted.AppContext;
 import android.graphics.Canvas;
 import android.graphics.RectF;
 import android.os.SystemClock;
@@ -665,10 +666,34 @@ public class PageBlockRichText extends PageBlock {
 
   private static TextStyleProvider titleProvider, subtitleProvider, authorProvider, footerProvider, paragraphProvider, headerProvider, subheaderProvider, paragraphMonoProvider, listTextProvider, blockQuoteProvider, pullQuoteProvider, captionProvider, creditProvider;
 
+  private static final String PREF_TEXT_SCALE = "instant_view_text_scale";
+
+  public static float getTextScale () {
+    return AppContext.get().getSharedPreferences("local_features", android.content.Context.MODE_PRIVATE).getFloat(PREF_TEXT_SCALE, 1f);
+  }
+
+  /** Blocks have to be parsed again for the new size. */
+  public static void setTextScale (float scale) {
+    AppContext.get().getSharedPreferences("local_features", android.content.Context.MODE_PRIVATE).edit().putFloat(PREF_TEXT_SCALE, scale).apply();
+    titleProvider = null;
+    subtitleProvider = null;
+    authorProvider = null;
+    footerProvider = null;
+    paragraphProvider = null;
+    headerProvider = null;
+    subheaderProvider = null;
+    paragraphMonoProvider = null;
+    listTextProvider = null;
+    blockQuoteProvider = null;
+    pullQuoteProvider = null;
+    captionProvider = null;
+    creditProvider = null;
+  }
+
   public static TextStyleProvider getTitleProvider () {
     if (titleProvider == null) {
       titleProvider = new TextStyleProvider(Fonts.newRobotoStorage());
-      titleProvider.setTextSize(TEXT_SIZE_TITLE);
+      titleProvider.setTextSize(getTextScale() * TEXT_SIZE_TITLE);
     }
     return titleProvider;
   }
@@ -676,7 +701,7 @@ public class PageBlockRichText extends PageBlock {
   public static TextStyleProvider getSubtitleProvider () {
     if (subtitleProvider == null) {
       subtitleProvider = new TextStyleProvider(Fonts.newRobotoStorage());
-      subtitleProvider.setTextSize(TEXT_SIZE_SUBTITLE);
+      subtitleProvider.setTextSize(getTextScale() * TEXT_SIZE_SUBTITLE);
     }
     return subtitleProvider;
   }
@@ -684,7 +709,7 @@ public class PageBlockRichText extends PageBlock {
   public static TextStyleProvider getAuthorProvider () {
     if (authorProvider == null) {
       authorProvider = new TextStyleProvider(Fonts.newRobotoStorage());
-      authorProvider.setTextSize(TEXT_SIZE_AUTHOR);
+      authorProvider.setTextSize(getTextScale() * TEXT_SIZE_AUTHOR);
     }
     return authorProvider;
   }
@@ -692,7 +717,7 @@ public class PageBlockRichText extends PageBlock {
   public static TextStyleProvider getFooterProvider () {
     if (footerProvider == null) {
       footerProvider = new TextStyleProvider(Fonts.newRobotoStorage());
-      footerProvider.setTextSize(TEXT_SIZE_FOOTER);
+      footerProvider.setTextSize(getTextScale() * TEXT_SIZE_FOOTER);
     }
     return footerProvider;
   }
@@ -700,7 +725,7 @@ public class PageBlockRichText extends PageBlock {
   public static TextStyleProvider getBlockQuoteProvider () {
     if (blockQuoteProvider == null) {
       blockQuoteProvider = new TextStyleProvider(Fonts.newRobotoStorage());
-      blockQuoteProvider.setTextSize(TEXT_SIZE_BLOCK_QUOTE);
+      blockQuoteProvider.setTextSize(getTextScale() * TEXT_SIZE_BLOCK_QUOTE);
     }
     return blockQuoteProvider;
   }
@@ -708,7 +733,7 @@ public class PageBlockRichText extends PageBlock {
   public static TextStyleProvider getPullQuoteProvider () {
     if (pullQuoteProvider == null) {
       pullQuoteProvider = new TextStyleProvider(Fonts.newRobotoStorage());
-      pullQuoteProvider.setTextSize(TEXT_SIZE_PULL_QUOTE);
+      pullQuoteProvider.setTextSize(getTextScale() * TEXT_SIZE_PULL_QUOTE);
     }
     return pullQuoteProvider;
   }
@@ -716,7 +741,7 @@ public class PageBlockRichText extends PageBlock {
   public static TextStyleProvider getHeaderProvider () {
     if (headerProvider == null) {
       headerProvider = new TextStyleProvider(Fonts.newRobotoStorage());
-      headerProvider.setTextSize(TEXT_SIZE_HEADER);
+      headerProvider.setTextSize(getTextScale() * TEXT_SIZE_HEADER);
     }
     return headerProvider;
   }
@@ -724,7 +749,7 @@ public class PageBlockRichText extends PageBlock {
   public static TextStyleProvider getSubheaderProvider () {
     if (subheaderProvider == null) {
       subheaderProvider = new TextStyleProvider(Fonts.newRobotoStorage());
-      subheaderProvider.setTextSize(TEXT_SIZE_SUBHEADER);
+      subheaderProvider.setTextSize(getTextScale() * TEXT_SIZE_SUBHEADER);
     }
     return subheaderProvider;
   }
@@ -732,7 +757,7 @@ public class PageBlockRichText extends PageBlock {
   public static TextStyleProvider getParagraphProvider () {
     if (paragraphProvider == null) {
       paragraphProvider = new TextStyleProvider(Fonts.newRobotoStorage());
-      paragraphProvider.setTextSize(TEXT_SIZE_PARAGRAPH);
+      paragraphProvider.setTextSize(getTextScale() * TEXT_SIZE_PARAGRAPH);
     }
     return paragraphProvider;
   }
@@ -740,7 +765,7 @@ public class PageBlockRichText extends PageBlock {
   public static TextStyleProvider getPreformattedProvider () {
     if (paragraphMonoProvider == null) {
       paragraphMonoProvider = new TextStyleProvider(Fonts.newRobotoStorage());
-      paragraphMonoProvider.setTextSize(TEXT_SIZE_PREFORMATTED);
+      paragraphMonoProvider.setTextSize(getTextScale() * TEXT_SIZE_PREFORMATTED);
     }
     return paragraphMonoProvider;
   }
@@ -748,7 +773,7 @@ public class PageBlockRichText extends PageBlock {
   public static TextStyleProvider getListTextProvider () {
     if (listTextProvider == null) {
       listTextProvider = new TextStyleProvider(Fonts.newRobotoStorage());
-      listTextProvider.setTextSize(TEXT_SIZE_LIST_TEXT);
+      listTextProvider.setTextSize(getTextScale() * TEXT_SIZE_LIST_TEXT);
     }
     return listTextProvider;
   }
@@ -756,7 +781,7 @@ public class PageBlockRichText extends PageBlock {
   public static TextStyleProvider getCaptionProvider () {
     if (captionProvider == null) {
       captionProvider = new TextStyleProvider(Fonts.newRobotoStorage());
-      captionProvider.setTextSize(TEXT_SIZE_CAPTION);
+      captionProvider.setTextSize(getTextScale() * TEXT_SIZE_CAPTION);
     }
     return captionProvider;
   }
@@ -764,7 +789,7 @@ public class PageBlockRichText extends PageBlock {
   public static TextStyleProvider getCreditProvider () {
     if (creditProvider == null) {
       creditProvider = new TextStyleProvider(Fonts.newRobotoStorage());
-      creditProvider.setTextSize(TEXT_SIZE_CREDIT);
+      creditProvider.setTextSize(getTextScale() * TEXT_SIZE_CREDIT);
     }
     return creditProvider;
   }

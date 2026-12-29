@@ -509,6 +509,18 @@
   <item type="id" name="btn_privacySettings" />
   <item type="id" name="btn_languageSettings" />
   <item type="id" name="btn_removeApiCredentials" />
+  <item type="id" name="btn_calendarType" />
+  <item type="id" name="btn_calendarJalali" />
+  <item type="id" name="btn_calendarGregorian" />
+  <item type="id" name="btn_ivTextSize" />
+  <item type="id" name="btn_ivTranslateTelegram" />
+  <item type="id" name="btn_ivTranslateMicrosoft" />
+  <item type="id" name="btn_ivShowOriginal" />
+  <item type="id" name="btn_ivMicrosoftKey" />
+  <item type="id" name="btn_ivSize80" />
+  <item type="id" name="btn_ivSize100" />
+  <item type="id" name="btn_ivSize120" />
+  <item type="id" name="btn_ivSize140" />
   <item type="id" name="btn_stickerSettings" />
   <item type="id" name="btn_themeSettings" />
   <item type="id" name="btn_tweakSettings" />

@@ -733,6 +733,10 @@ public class SettingsController extends ViewController<Void> implements
       items.add(new ListItem(ListItem.TYPE_SEPARATOR));
     }
     items.add(new ListItem(ListItem.TYPE_SETTING, R.id.btn_languageSettings, R.drawable.baseline_language_24, R.string.Language));
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+      items.add(new ListItem(ListItem.TYPE_SEPARATOR));
+      items.add(new ListItem(ListItem.TYPE_SETTING, R.id.btn_calendarType, R.drawable.baseline_date_range_24, R.string.CalendarType));
+    }
     if (ApiCredentials.isStored(context)) {
       items.add(new ListItem(ListItem.TYPE_SEPARATOR));
       items.add(new ListItem(ListItem.TYPE_SETTING, R.id.btn_removeApiCredentials, R.drawable.baseline_delete_24, R.string.ApiCredentialsRemove));
@@ -1260,6 +1264,13 @@ public class SettingsController extends ViewController<Void> implements
         if (id == R.id.btn_peer_id_copy) {
           UI.copyText(Long.toString(selfId), R.string.CopiedMyUserId);
         }
+        return true;
+      });
+    } else if (viewId == R.id.btn_calendarType) {
+      showOptions(Lang.getString(R.string.CalendarType), new int[] {R.id.btn_calendarJalali, R.id.btn_calendarGregorian}, new String[] {Lang.getString(R.string.CalendarJalali), Lang.getString(R.string.CalendarGregorian)}, null, null, (itemView, id) -> {
+        org.thunderdog.challegram.util.JalaliCalendar.setEnabled(id == R.id.btn_calendarJalali);
+        Lang.clearDateFormats();
+        UI.showToast(R.string.CalendarChanged, android.widget.Toast.LENGTH_LONG);
         return true;
       });
     } else if (viewId == R.id.btn_removeApiCredentials) {

@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.core;
 
+import org.thunderdog.challegram.util.JalaliCalendar;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.content.res.Resources;
@@ -648,7 +649,7 @@ public class Lang {
     Object value,
     Future<java.text.Format> newFormat
   ) {
-    final String key = kind + '|' + dateFormatLocale();
+    final String key = kind + '|' + dateLocale();
     synchronized (dateFormats) {
       java.text.Format format = dateFormats.get(key);
       if (format == null) {
@@ -665,15 +666,32 @@ public class Lang {
     }
   }
 
+  private static Locale dateLocale () {
+    return JalaliCalendar.locale(dateFormatLocale());
+  }
+
+  // The Persian calendar otherwise prints its era, e.g. "AP"
+  private static String removeEra (String pattern) {
+    return JalaliCalendar.isEnabled() ? pattern.replaceAll("\\s*G+\\s*", " ").trim() : pattern;
+  }
+
+  private static java.text.Format withoutEra (Object format) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && format instanceof android.icu.text.SimpleDateFormat) {
+      android.icu.text.SimpleDateFormat dateFormat = (android.icu.text.SimpleDateFormat) format;
+      dateFormat.applyPattern(removeEra(dateFormat.toPattern()));
+    }
+    return (java.text.Format) format;
+  }
+
   private static java.text.Format newDateFormat (String pattern) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && ALLOW_ICU) {
       try {
-        return new android.icu.text.SimpleDateFormat(pattern, dateFormatLocale());
+        return new android.icu.text.SimpleDateFormat(pattern, dateLocale());
       } catch (ExceptionInInitializerError e) {
         Log.e("Vendor i18n implementation bug in SimpleDateFormat", e);
       }
     }
-    return new java.text.SimpleDateFormat(pattern, dateFormatLocale());
+    return new java.text.SimpleDateFormat(pattern, dateLocale());
   }
 
   private static String dateFormat (String pattern, long timeInMillis) {
@@ -801,16 +819,16 @@ public class Lang {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && ALLOW_ICU) {
       try {
         return formatDate(KEY_PREFIX_ICU_DATE + style, timeInMillis, () ->
-          android.icu.text.DateFormat.getDateInstance(
+          withoutEra(android.icu.text.DateFormat.getDateInstance(
             translateStyle(style, true),
-            dateFormatLocale()
-          )
+            dateLocale()
+          ))
         );
       } catch (Throwable ignored) { }
     }
     try {
       return formatDate(KEY_PREFIX_DATE + style, timeInMillis, () ->
-        java.text.DateFormat.getDateInstance(translateStyle(style, false), dateFormatLocale())
+        java.text.DateFormat.getDateInstance(translateStyle(style, false), dateLocale())
       );
     } catch (Throwable ignored) {
       return dateFormat(fallbackPattern, timeInMillis);
@@ -857,11 +875,11 @@ public class Lang {
       try {
         final String key = KEY_PREFIX_ICU_DATE_TIME + dateStyle + " " + timeStyle;
         return formatDate(key, timeInMillis, () ->
-          android.icu.text.DateFormat.getDateTimeInstance(
+          withoutEra(android.icu.text.DateFormat.getDateTimeInstance(
             translateStyle(dateStyle, true),
             translateStyle(timeStyle, true),
-            dateFormatLocale()
-          )
+            dateLocale()
+          ))
         );
       } catch (Throwable ignored) { }
     }
@@ -870,7 +888,7 @@ public class Lang {
         java.text.DateFormat.getDateTimeInstance(
           translateStyle(dateStyle, false),
           translateStyle(timeStyle, false),
-          dateFormatLocale()
+          dateLocale()
         )
       );
     } catch (Throwable ignored) {
@@ -883,16 +901,16 @@ public class Lang {
       try {
         return formatDate(KEY_PREFIX_ICU_DATE_WITHOUT_YEAR + style, timeInMillis, () -> {
           String pattern = ((android.icu.text.SimpleDateFormat) android.icu.text.DateFormat
-            .getDateInstance(translateStyle(style, true), dateFormatLocale())).toPattern();
-          return newDateFormat(patternWithoutYear(pattern));
+            .getDateInstance(translateStyle(style, true), dateLocale())).toPattern();
+          return newDateFormat(patternWithoutYear(removeEra(pattern)));
         });
       } catch (Throwable ignored) { }
     }
     try {
       return formatDate(KEY_PREFIX_DATE_WITHOUT_YEAR + style, timeInMillis, () -> {
         String pattern = ((java.text.SimpleDateFormat) java.text.DateFormat
-          .getDateInstance(translateStyle(style, false), dateFormatLocale())).toPattern();
-        return newDateFormat(patternWithoutYear(pattern));
+          .getDateInstance(translateStyle(style, false), dateLocale())).toPattern();
+        return newDateFormat(patternWithoutYear(removeEra(pattern)));
       });
     } catch (Throwable ignored) {
       return dateFormat(fallbackPattern, timeInMillis);
@@ -904,16 +922,16 @@ public class Lang {
       try {
         return formatDate(KEY_PREFIX_ICU_DATE_WITHOUT_DAY + style, timeInMillis, () -> {
           String pattern = ((android.icu.text.SimpleDateFormat) android.icu.text.DateFormat
-            .getDateInstance(translateStyle(style, true), dateFormatLocale())).toPattern();
-          return newDateFormat(patternWithoutDay(pattern));
+            .getDateInstance(translateStyle(style, true), dateLocale())).toPattern();
+          return newDateFormat(patternWithoutDay(removeEra(pattern)));
         });
       } catch (Throwable ignored) { }
     }
     try {
       return formatDate(KEY_PREFIX_DATE_WITHOUT_DAY + style, timeInMillis, () -> {
         String pattern = ((java.text.SimpleDateFormat) java.text.DateFormat
-          .getDateInstance(translateStyle(style, false), dateFormatLocale())).toPattern();
-        return newDateFormat(patternWithoutDay(pattern));
+          .getDateInstance(translateStyle(style, false), dateLocale())).toPattern();
+        return newDateFormat(patternWithoutDay(removeEra(pattern)));
       });
     } catch (Throwable ignored) {
       return dateFormat(fallbackPattern, timeInMillis);
@@ -2184,8 +2202,7 @@ public class Lang {
 
   public static String dateFullShort (Calendar c) {
     Calendar now = DateUtils.getNowCalendar();
-    int yearNow = now.get(Calendar.YEAR);
-    if (c.get(Calendar.YEAR) == yearNow) {
+    if (JalaliCalendar.year(c) == JalaliCalendar.year(now)) {
       return dateShort(c);
     } else {
       return dateYearShort(c);
@@ -2320,7 +2337,7 @@ public class Lang {
         return getString(LangUtils.getRelativeDateForm(res, RelativeDateForm.WEEKDAY), weekShort(c), time);
       }
       String date;
-      if (fromYear == futureYear) {
+      if (JalaliCalendar.fields(unixTimeFromStartMs)[0] == JalaliCalendar.year(c)) {
         date = dateShort(c);
       } else {
         date = dateYearShort(c);
@@ -2426,7 +2443,7 @@ public class Lang {
         return getString(LangUtils.getRelativeDateForm(res, RelativeDateForm.WEEKDAY), weekShort(c), time);
       }
       String date;
-      if (fromYear == year) {
+      if (JalaliCalendar.fields(unixTimeFromStartMs)[0] == JalaliCalendar.year(c)) {
         date = dateShort(c);
       } else {
         date = dateYearShort(c);
@@ -2584,7 +2601,7 @@ public class Lang {
 
   public static CharSequence getBirthdate (@NonNull TdApi.Birthdate birthdate, boolean includeAge, boolean isSelf) {
     Calendar c = Calendar.getInstance();
-    c.setTimeInMillis(0);
+    c.setTimeInMillis(JalaliCalendar.isEnabled() ? System.currentTimeMillis() : 0);
     c.set(Calendar.DAY_OF_MONTH, birthdate.day);
     c.set(Calendar.MONTH, birthdate.month - 1);
     int birthDayOfThisYear = -1;
@@ -2630,7 +2647,7 @@ public class Lang {
   }
 
   public static String getDate (long unixDate, TimeUnit unit) {
-    if (DateUtils.isThisYear(unixDate, unit)) {
+    if (JalaliCalendar.isThisYear(unixDate, unit)) {
       return dateFull(unixDate, unit);
     } else {
       return dateYearFull(unixDate, unit);
@@ -2651,7 +2668,7 @@ public class Lang {
       return time(unixTime, unit);
     } else if (DateUtils.isTomorrow(unixTime, unit)) {
       return getString(R.string.format_tomorrow, time(unixTime, unit));
-    } else if (DateUtils.isThisYear(unixTime, unit)) {
+    } else if (JalaliCalendar.isThisYear(unixTime, unit)) {
       return getString(R.string.format_dateTime, dateFull(unixTime, unit), time(unixTime, unit));
     } else {
       return getString(R.string.format_dateTime, dateYearFull(unixTime, unit), time(unixTime, unit));
@@ -2659,6 +2676,11 @@ public class Lang {
   }
 
   public static String getDateRange (long timeStart, long timeEnd, TimeUnit unit, boolean needTime) {
+    if (JalaliCalendar.isEnabled()) {
+      String start = needTime ? getTimestamp(timeStart, unit) : dateYearShort(DateUtils.calendarInstance(unit.toMillis(timeStart)));
+      String end = needTime ? getTimestamp(timeEnd, unit) : dateYearShort(DateUtils.calendarInstance(unit.toMillis(timeEnd)));
+      return start + " – " + end;
+    }
     Formatter f = new Formatter(new StringBuilder(50), locale());
     return android.text.format.DateUtils.formatDateRange(AppContext.get(), f, unit.toMillis(timeStart), unit.toMillis(timeEnd), (needTime ? android.text.format.DateUtils.FORMAT_ABBREV_ALL | android.text.format.DateUtils.FORMAT_SHOW_TIME : android.text.format.DateUtils.FORMAT_ABBREV_ALL)).toString();
   }
@@ -2669,9 +2691,10 @@ public class Lang {
       return systemDate(unixTime, STYLE_SHORT, "dd.MM.yyyy");
     }
     Calendar target = DateUtils.calendarInstance(unixTime);
-    int day = target.get(Calendar.DAY_OF_MONTH);
-    int month = target.get(Calendar.MONTH) + 1;
-    int year = target.get(Calendar.YEAR) % 100;
+    int[] fields = JalaliCalendar.fields(unixTime);
+    int day = fields[2];
+    int month = fields[1];
+    int year = fields[0] % 100;
     return getString(R.string.format_datestamp, day, month, year);
   }
 
@@ -2699,9 +2722,10 @@ public class Lang {
       );
     }
     Calendar target = DateUtils.calendarInstance(unixTime);
-    int day = target.get(Calendar.DAY_OF_MONTH);
-    int month = target.get(Calendar.MONTH) + 1;
-    int year = target.get(Calendar.YEAR) % 100;
+    int[] fields = JalaliCalendar.fields(unixTime);
+    int day = fields[2];
+    int month = fields[1];
+    int year = fields[0] % 100;
     return getString(R.string.format_timestamp, day, month, year, time(target));
   }
 
@@ -2719,7 +2743,7 @@ public class Lang {
         return weekFull(target);
       }
     } else if (!allowWeeks) {
-      if (DateUtils.isThisYear(unixTime, unit)) {
+      if (JalaliCalendar.isThisYear(unixTime, unit)) {
         return dateFull(unixTime, unit);
       } else {
         return dateYearFull(unixTime, unit);

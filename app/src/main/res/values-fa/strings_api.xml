@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
   <string name="ApiCredentialsTitle">مشخصات API تلگرام</string>
-  <string name="ApiCredentialsInfo">Telegram X به API ID و API hash اختصاصی خودتان نیاز دارد. می‌توانید آن‌ها را رایگان در my.telegram.org و بخش «API development tools» بسازید و سپس در زیر وارد کنید.</string>
-  <string name="ApiCredentialsRejected">تلگرام این مشخصات را نپذیرفت. مقدارهای درست را وارد کنید و برنامه را دوباره باز کنید.</string>
+  <string name="ApiCredentialsInfo">‏Telegram X به API ID و API hash اختصاصی خودتان نیاز دارد. می‌توانید آن‌ها را رایگان در my.telegram.org و بخش «API development tools» بسازید و سپس در زیر وارد کنید.</string>
+  <string name="ApiCredentialsRejected">‏تلگرام این مشخصات را نپذیرفت. مقدارهای درست را وارد کنید و برنامه را دوباره باز کنید.</string>
   <string name="ApiCredentialsId">API ID</string>
   <string name="ApiCredentialsHash">API hash</string>
   <string name="ApiCredentialsSave">ادامه</string>
-  <string name="ApiCredentialsInvalid">API ID باید عدد و API hash باید ۳۲ نویسه‌ی هگزادسیمال باشد.</string>
+  <string name="ApiCredentialsInvalid">‏API ID باید عدد و API hash باید ۳۲ نویسه‌ی هگزادسیمال باشد.</string>
   <string name="ApiCredentialsSaveFailed">ذخیره نشد. دوباره تلاش کنید.</string>
   <string name="ApiCredentialsReopen">ذخیره شد. برنامه را دوباره باز کنید.</string>
   <string name="ApiCredentialsRemove">حذف مشخصات API</string>
@@ -15,5 +15,5 @@
   <string name="ApiCredentialsOpenPortal">باز کردن my.telegram.org</string>
   <string name="ApiCredentialsShow">نمایش</string>
   <string name="ApiCredentialsHide">پنهان کردن</string>
-  <string name="ApiCredentialsPrivacy">این اطلاعات با Android Keystore رمزگذاری می‌شوند و فقط روی همین دستگاه می‌مانند. بعداً می‌توانید آن‌ها را از تنظیمات حذف کنید.</string>
+  <string name="ApiCredentialsPrivacy">‏این اطلاعات با Android Keystore رمزگذاری می‌شوند و فقط روی همین دستگاه می‌مانند. بعداً می‌توانید آن‌ها را از تنظیمات حذف کنید.</string>
 </resources>

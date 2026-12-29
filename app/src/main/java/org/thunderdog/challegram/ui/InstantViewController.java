@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.ui;
 
+import tgx.td.TdConstants;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Rect;
@@ -104,6 +105,7 @@ public class InstantViewController extends ViewController<InstantViewController.
   @Override
   public void fillMenuItems (int id, HeaderView header, LinearLayout menu) {
     if (id == R.id.menu_iv) {
+      header.addMoreButton(menu, this, getHeaderIconColorId());
       menu.addView(header.genButton(R.id.menu_btn_forward, R.drawable.baseline_share_arrow_24, getHeaderIconColorId(), this, Screen.dp(52f), ThemeDeprecated.headerSelector(), header), Lang.rtl() ? 0 : -1);
     }
   }
@@ -139,7 +141,9 @@ public class InstantViewController extends ViewController<InstantViewController.
 
   @Override
   public void onMenuItemPressed (int id, View view) {
-    if (id == R.id.menu_btn_forward) {
+    if (id == R.id.menu_btn_more) {
+      showReadingOptions();
+    } else if (id == R.id.menu_btn_forward) {
       String link = getArgumentsStrict().linkPreview.url;
       ShareController c = new ShareController(context, tdlib);
       ShareController.Args args = new ShareController.Args(link);
@@ -149,6 +153,176 @@ public class InstantViewController extends ViewController<InstantViewController.
       }
       c.setArguments(args);
       c.show();
+    }
+  }
+
+  private static final String TRANSLATE_TO = "fa";
+
+  private InstantViewTranslation translation;
+  private boolean isTranslated, isTranslating;
+
+  private void showReadingOptions () {
+    List<Integer> ids = new ArrayList<>();
+    List<String> titles = new ArrayList<>();
+    ids.add(R.id.btn_ivTextSize);
+    titles.add(Lang.getString(R.string.InstantViewTextSize));
+    if (isTranslated) {
+      ids.add(R.id.btn_ivShowOriginal);
+      titles.add(Lang.getString(R.string.InstantViewShowOriginal));
+    } else {
+      ids.add(R.id.btn_ivTranslateTelegram);
+      titles.add(Lang.getString(R.string.InstantViewTranslateTelegram));
+      ids.add(R.id.btn_ivTranslateMicrosoft);
+      titles.add(Lang.getString(R.string.InstantViewTranslateMicrosoft));
+    }
+    ids.add(R.id.btn_ivMicrosoftKey);
+    titles.add(Lang.getString(R.string.InstantViewMicrosoftKey));
+    int[] idArray = new int[ids.size()];
+    for (int i = 0; i < idArray.length; i++) {
+      idArray[i] = ids.get(i);
+    }
+    showOptions(null, idArray, titles.toArray(new String[0]), null, null, (itemView, id) -> {
+      if (id == R.id.btn_ivTextSize) {
+        UI.post(this::showTextSizeOptions, 300);
+      } else if (id == R.id.btn_ivShowOriginal) {
+        showTranslation(false);
+      } else if (id == R.id.btn_ivTranslateTelegram) {
+        translate(false);
+      } else if (id == R.id.btn_ivTranslateMicrosoft) {
+        if (MicrosoftTranslator.hasKey()) {
+          translate(true);
+        } else {
+          UI.post(this::askMicrosoftKey, 300);
+        }
+      } else if (id == R.id.btn_ivMicrosoftKey) {
+        UI.post(this::askMicrosoftKey, 300);
+      }
+      return true;
+    });
+  }
+
+  private void showTextSizeOptions () {
+    if (isDestroyed()) {
+      return;
+    }
+    int[] ids = {R.id.btn_ivSize80, R.id.btn_ivSize100, R.id.btn_ivSize120, R.id.btn_ivSize140};
+    float[] scales = {.8f, 1f, 1.2f, 1.4f};
+    showOptions(Lang.getString(R.string.InstantViewTextSize), ids, new String[] {"80%", "100%", "120%", "140%"}, null, null, (itemView, id) -> {
+      for (int i = 0; i < ids.length; i++) {
+        if (ids[i] == id) {
+          PageBlockRichText.setTextScale(scales[i]);
+          rebuildCells();
+        }
+      }
+      return true;
+    });
+  }
+
+  private void askMicrosoftKey () {
+    if (isDestroyed()) {
+      return;
+    }
+    openInputAlert(Lang.getString(R.string.InstantViewMicrosoftKey), Lang.getString(R.string.InstantViewMicrosoftKeyHint), R.string.Done, R.string.Cancel, null, (inputView, result) -> {
+      String key = result.trim();
+      if (key.isEmpty()) {
+        return false;
+      }
+      UI.post(() -> askMicrosoftRegion(key), 300);
+      return true;
+    }, true);
+  }
+
+  private void askMicrosoftRegion (String key) {
+    if (isDestroyed()) {
+      return;
+    }
+    openInputAlert(Lang.getString(R.string.InstantViewMicrosoftKey), Lang.getString(R.string.InstantViewMicrosoftRegionHint), R.string.Done, R.string.Cancel, null, (inputView, result) -> {
+      if (!MicrosoftTranslator.save(key, result.trim())) {
+        UI.showToast(R.string.InstantViewTranslateFailed, Toast.LENGTH_SHORT);
+      }
+      return true;
+    }, true);
+  }
+
+  private void translate (boolean microsoft) {
+    if (isTranslating) {
+      return;
+    }
+    TdApi.WebPageInstantView instantView = getArgumentsStrict().instantView;
+    InstantViewTranslation pending = new InstantViewTranslation(instantView);
+    List<String> texts = pending.texts();
+    if (texts.isEmpty()) {
+      return;
+    }
+    isTranslating = true;
+    UI.showToast(R.string.InstantViewTranslating, Toast.LENGTH_SHORT);
+    if (microsoft) {
+      new Thread(() -> {
+        List<String> result = null;
+        try {
+          result = MicrosoftTranslator.translate(texts, TRANSLATE_TO);
+        } catch (Exception e) {
+          Log.e("Cannot translate instant view", e);
+        }
+        finishTranslation(pending, result);
+      }).start();
+    } else {
+      translateWithTelegram(pending, texts, new ArrayList<>(texts.size()));
+    }
+  }
+
+  // One at a time, so long articles don't flood the server
+  private void translateWithTelegram (InstantViewTranslation pending, List<String> texts, List<String> out) {
+    if (out.size() == texts.size() || isDestroyed()) {
+      finishTranslation(pending, out);
+      return;
+    }
+    TdApi.FormattedText text = new TdApi.FormattedText(texts.get(out.size()), new TdApi.TextEntity[0]);
+    tdlib.client().send(new TdApi.TranslateText(text, TRANSLATE_TO, TdConstants.TEXT_FORMAT_NEUTRAL), result -> {
+      if (result.getConstructor() == TdApi.FormattedText.CONSTRUCTOR) {
+        out.add(((TdApi.FormattedText) result).text);
+        translateWithTelegram(pending, texts, out);
+      } else {
+        Log.e("Cannot translate instant view: %s", result);
+        finishTranslation(pending, null);
+      }
+    });
+  }
+
+  private void finishTranslation (InstantViewTranslation pending, @Nullable List<String> result) {
+    runOnUiThreadOptional(() -> {
+      isTranslating = false;
+      if (result == null) {
+        UI.showToast(R.string.InstantViewTranslateFailed, Toast.LENGTH_LONG);
+        return;
+      }
+      pending.setTranslations(result);
+      translation = pending;
+      showTranslation(true);
+    });
+  }
+
+  private void showTranslation (boolean translated) {
+    if (translation != null) {
+      translation.apply(translated);
+      isTranslated = translated;
+      rebuildCells();
+    }
+  }
+
+  private void rebuildCells () {
+    LinearLayoutManager manager = (LinearLayoutManager) recyclerView.getLayoutManager();
+    int position = manager != null ? manager.findFirstVisibleItemPosition() : 0;
+    List<PageBlock> pageBlocks;
+    try {
+      pageBlocks = parsePageBlocks(getArgumentsStrict().instantView);
+    } catch (PageBlock.UnsupportedPageBlockException e) {
+      return;
+    }
+    getArgumentsStrict().anchorLink = null;
+    buildCells(pageBlocks, true);
+    if (manager != null && position > 0) {
+      manager.scrollToPositionWithOffset(position, 0);
     }
   }
 
@@ -466,11 +640,6 @@ public class InstantViewController extends ViewController<InstantViewController.
     Args args = getArgumentsStrict();
     final TdApi.WebPageInstantView instantView = args.instantView;
 
-    if (isReplace && !instantView.isFull) {
-      Log.e("TDLib error: instantView.isFull returned false on the second call");
-      return;
-    }
-
     ArrayList<ListItem> items = new ArrayList<>(blocks.size());
     ArrayList<PageBlockMedia> mediaBlocks = new ArrayList<>();
     for (PageBlock block : blocks) {
@@ -498,11 +667,15 @@ public class InstantViewController extends ViewController<InstantViewController.
             if (!TD.hasInstantView(instantView.version)) {
               UI.showToast(R.string.InstantViewUnsupported, Toast.LENGTH_SHORT);
               UI.openUrl(getUrl());
-            } else {
+            } else if (translation == null && !isTranslating) {
               List<PageBlock> pageBlocks;
               try {
                 pageBlocks = parsePageBlocks(instantView);
               } catch (PageBlock.UnsupportedPageBlockException ignored) {
+                return;
+              }
+              if (!instantView.isFull) {
+                Log.e("TDLib error: instantView.isFull returned false on the second call");
                 return;
               }
               getArgumentsStrict().instantView = instantView;
