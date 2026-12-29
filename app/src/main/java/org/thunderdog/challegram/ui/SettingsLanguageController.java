@@ -242,6 +242,10 @@ public class SettingsLanguageController extends RecyclerViewController<Void> imp
 
   private int headerItemsOffset = 0;
 
+  private static boolean isAllowedLanguage (String languagePackId) {
+    return "en".equals(languagePackId) || "fa".equals(languagePackId);
+  }
+
   private void processLanguagePackResult (TdApi.Object result) {
     headerItemsOffset = 0;
 
@@ -258,6 +262,10 @@ public class SettingsLanguageController extends RecyclerViewController<Void> imp
         boolean first = true;
         TdApi.LanguagePackInfo prevLanguageInfo = null;
         for (TdApi.LanguagePackInfo languageInfo : languagePack.languagePacks) {
+          // The selected one stays listed, so the choice is visible
+          if (!isAllowedLanguage(languageInfo.id) && !languageInfo.id.equals(Lang.packId())) {
+            continue;
+          }
           if (prevLanguageInfo != null && (Td.isInstalled(prevLanguageInfo) != Td.isInstalled(languageInfo) || (!Td.isInstalled(prevLanguageInfo) && Td.isBeta(prevLanguageInfo) != Td.isBeta(languageInfo)))) {
             first = true;
           }

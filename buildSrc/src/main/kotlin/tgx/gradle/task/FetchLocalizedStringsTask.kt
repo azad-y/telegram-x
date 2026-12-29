@@ -98,11 +98,18 @@ abstract class FetchLocalizedStringsTask : DefaultTask() {
     ).execute().body.string()
     val languageCodes = Json.parseToJsonElement(languageCodesJson).jsonObject["lang_codes"]!!.jsonArray.map {
       it.jsonPrimitive.content
+    }.filter {
+      // Only English and Persian are shipped
+      it == defaultLanguageCode || it == "fa"
     }.sortedWith { a, b ->
       (b == defaultLanguageCode).compareTo(a == defaultLanguageCode)
     }
     if (languageCodes[0] != defaultLanguageCode) {
       fatal("Default language not found: $languageCodes")
+    }
+
+    if (!languageCodes.contains("fa")) {
+      fatal("Persian language not found")
     }
 
     logger.lifecycle("Fetched languages list")

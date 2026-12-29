@@ -10236,6 +10236,9 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
         break;
       case "suggested_language_pack_id": {
         final String languagePackId = Td.stringValue(update.value);
+        if (!"en".equals(languagePackId) && !"fa".equals(languagePackId)) {
+          break;
+        }
         if (this.suggestedLanguagePackId == null || !this.suggestedLanguagePackId.equals(languagePackId)) {
           this.suggestedLanguagePackId = languagePackId;
           this.suggestedLanguagePackInfo = null;
