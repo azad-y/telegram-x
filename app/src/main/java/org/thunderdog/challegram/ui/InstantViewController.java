@@ -172,11 +172,7 @@ public class InstantViewController extends ViewController<InstantViewController.
     } else {
       ids.add(R.id.btn_ivTranslateTelegram);
       titles.add(Lang.getString(R.string.InstantViewTranslateTelegram));
-      ids.add(R.id.btn_ivTranslateMicrosoft);
-      titles.add(Lang.getString(R.string.InstantViewTranslateMicrosoft));
     }
-    ids.add(R.id.btn_ivMicrosoftKey);
-    titles.add(Lang.getString(R.string.InstantViewMicrosoftKey));
     int[] idArray = new int[ids.size()];
     for (int i = 0; i < idArray.length; i++) {
       idArray[i] = ids.get(i);
@@ -187,15 +183,7 @@ public class InstantViewController extends ViewController<InstantViewController.
       } else if (id == R.id.btn_ivShowOriginal) {
         showTranslation(false);
       } else if (id == R.id.btn_ivTranslateTelegram) {
-        translate(false);
-      } else if (id == R.id.btn_ivTranslateMicrosoft) {
-        if (MicrosoftTranslator.hasKey()) {
-          translate(true);
-        } else {
-          UI.post(this::askMicrosoftKey, 300);
-        }
-      } else if (id == R.id.btn_ivMicrosoftKey) {
-        UI.post(this::askMicrosoftKey, 300);
+        translate();
       }
       return true;
     });
@@ -218,33 +206,7 @@ public class InstantViewController extends ViewController<InstantViewController.
     });
   }
 
-  private void askMicrosoftKey () {
-    if (isDestroyed()) {
-      return;
-    }
-    openInputAlert(Lang.getString(R.string.InstantViewMicrosoftKey), Lang.getString(R.string.InstantViewMicrosoftKeyHint), R.string.Done, R.string.Cancel, null, (inputView, result) -> {
-      String key = result.trim();
-      if (key.isEmpty()) {
-        return false;
-      }
-      UI.post(() -> askMicrosoftRegion(key), 300);
-      return true;
-    }, true);
-  }
-
-  private void askMicrosoftRegion (String key) {
-    if (isDestroyed()) {
-      return;
-    }
-    openInputAlert(Lang.getString(R.string.InstantViewMicrosoftKey), Lang.getString(R.string.InstantViewMicrosoftRegionHint), R.string.Done, R.string.Cancel, null, (inputView, result) -> {
-      if (!MicrosoftTranslator.save(key, result.trim())) {
-        UI.showToast(R.string.InstantViewTranslateFailed, Toast.LENGTH_SHORT);
-      }
-      return true;
-    }, true);
-  }
-
-  private void translate (boolean microsoft) {
+  private void translate () {
     if (isTranslating) {
       return;
     }
@@ -256,19 +218,7 @@ public class InstantViewController extends ViewController<InstantViewController.
     }
     isTranslating = true;
     UI.showToast(R.string.InstantViewTranslating, Toast.LENGTH_SHORT);
-    if (microsoft) {
-      new Thread(() -> {
-        List<String> result = null;
-        try {
-          result = MicrosoftTranslator.translate(texts, TRANSLATE_TO);
-        } catch (Exception e) {
-          Log.e("Cannot translate instant view", e);
-        }
-        finishTranslation(pending, result);
-      }).start();
-    } else {
-      translateWithTelegram(pending, texts, new ArrayList<>(texts.size()));
-    }
+    translateWithTelegram(pending, texts, new ArrayList<>(texts.size()));
   }
 
   // One at a time, so long articles don't flood the server

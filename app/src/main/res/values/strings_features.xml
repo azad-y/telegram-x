@@ -6,11 +6,7 @@
   <string name="CalendarChanged">Saved. Reopen the app to update all dates.</string>
   <string name="InstantViewTextSize">Text size</string>
   <string name="InstantViewTranslateTelegram">Translate to Persian (Telegram)</string>
-  <string name="InstantViewTranslateMicrosoft">Translate to Persian (Microsoft)</string>
   <string name="InstantViewShowOriginal">Show original</string>
-  <string name="InstantViewMicrosoftKey">Microsoft Translator key</string>
-  <string name="InstantViewMicrosoftKeyHint">Azure Translator key</string>
-  <string name="InstantViewMicrosoftRegionHint">Region, e.g. westeurope (empty for global)</string>
   <string name="InstantViewTranslating">Translating…</string>
   <string name="InstantViewTranslateFailed">Translation failed.</string>
 </resources>

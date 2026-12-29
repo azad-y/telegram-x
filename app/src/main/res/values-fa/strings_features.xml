@@ -6,11 +6,7 @@
   <string name="CalendarChanged">ذخیره شد. برای به‌روز شدن همه‌ی تاریخ‌ها برنامه را دوباره باز کنید.</string>
   <string name="InstantViewTextSize">اندازه‌ی نوشته</string>
   <string name="InstantViewTranslateTelegram">ترجمه به فارسی (تلگرام)</string>
-  <string name="InstantViewTranslateMicrosoft">ترجمه به فارسی (مایکروسافت)</string>
   <string name="InstantViewShowOriginal">نمایش متن اصلی</string>
-  <string name="InstantViewMicrosoftKey">کلید مترجم مایکروسافت</string>
-  <string name="InstantViewMicrosoftKeyHint">کلید Azure Translator</string>
-  <string name="InstantViewMicrosoftRegionHint">منطقه، مثلاً westeurope (برای global خالی)</string>
   <string name="InstantViewTranslating">در حال ترجمه…</string>
   <string name="InstantViewTranslateFailed">ترجمه ناموفق بود.</string>
 </resources>

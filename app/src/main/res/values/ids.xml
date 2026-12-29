@@ -514,9 +514,7 @@
   <item type="id" name="btn_calendarGregorian" />
   <item type="id" name="btn_ivTextSize" />
   <item type="id" name="btn_ivTranslateTelegram" />
-  <item type="id" name="btn_ivTranslateMicrosoft" />
   <item type="id" name="btn_ivShowOriginal" />
-  <item type="id" name="btn_ivMicrosoftKey" />
   <item type="id" name="btn_ivSize80" />
   <item type="id" name="btn_ivSize100" />
   <item type="id" name="btn_ivSize120" />
