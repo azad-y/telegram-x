@@ -56,7 +56,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          GOOGLE_SERVICES_BASE64: ${{ secrets.GOOGLE_SERVICES_BASE64 }}
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
           RUST_DIR: /home/runner/.rustup
         run: |
           python3 -I - <<'PY'
@@ -89,8 +89,8 @@ jobs:
               "app.download_url": "https://github.com/" + env["GITHUB_REPOSITORY"],
               "app.sources_url": "https://github.com/" + env["GITHUB_REPOSITORY"],
           }
-          if env.get("GOOGLE_SERVICES_BASE64"):
-              write("google-services.local.json", base64.b64decode(env["GOOGLE_SERVICES_BASE64"]))
+          if env.get("GOOGLE_SERVICES_JSON"):
+              write("google-services.local.json", env["GOOGLE_SERVICES_JSON"].encode("utf-8"))
               local["google_services.file"] = "google-services.local.json"
           else:
               # Without Firebase there are no push notifications
