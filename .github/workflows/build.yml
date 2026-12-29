@@ -6,7 +6,7 @@ on:
       app_id:
         description: Package name. Keep it the same for every build
         required: true
-        default: ir.azad.tgx
+        default: io.github.azady.tgx
       app_name:
         description: App name
         required: true
