@@ -31,6 +31,8 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          # Public fingerprint of the release certificate. An update signed by another one won't install
+          EXPECTED_SHA1: "25:6E:3A:D9:90:C8:AB:12:8B:CE:0C:F2:BF:B9:6D:6A:DC:3C:6A:76"
         run: |
           fail () { echo "::error::$1"; exit 1; }
           for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
@@ -69,6 +71,9 @@ jobs:
                   out.append(String.format(":%02X", b & 0xff));
                 }
                 System.out.println(algorithm + ": " + out.substring(1));
+                if (algorithm.equals("SHA-1") && !out.substring(1).equals(System.getenv("EXPECTED_SHA1"))) {
+                  fail("SHA-1 of the keystore differs from the expected one");
+                }
               }
             }
 
