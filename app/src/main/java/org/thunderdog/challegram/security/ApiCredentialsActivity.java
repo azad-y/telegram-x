@@ -80,6 +80,7 @@ public class ApiCredentialsActivity extends Activity {
     EditText apiHash = input(R.string.ApiCredentialsHash, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, 32);
     apiHash.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
     apiHash.setSaveEnabled(false); // never goes to the saved state of the activity
+    apiHash.setTransformationMethod(PasswordTransformationMethod.getInstance()); // setSingleLine() removed it
     apiHash.setPadding(dp(16), dp(16), dp(96), dp(16));
 
     TextView toggle = textButton(R.string.ApiCredentialsShow);
@@ -216,7 +217,7 @@ public class ApiCredentialsActivity extends Activity {
     EditText editText = new EditText(this);
     editText.setHint(hint);
     editText.setInputType(inputType);
-    editText.setSingleLine(true); // before the typeface, which password types replace
+    editText.setSingleLine(true);
     editText.setFilters(new InputFilter[] {new InputFilter.LengthFilter(maxLength)});
     editText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
     editText.setTextColor(onSurface);
