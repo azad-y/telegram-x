@@ -63,13 +63,14 @@ import java.util.Locale;
 
 import me.vkryl.android.util.ClickHelper;
 import me.vkryl.android.util.ViewProvider;
+import me.vkryl.core.ColorUtils;
 import me.vkryl.core.StringUtils;
 import me.vkryl.core.lambda.Destroyable;
 import tgx.td.Td;
 
 public class TGWebPage implements FileProgressComponent.SimpleListener, MediaWrapper.OnClickListener, TGInlineKeyboard.ClickListener, Destroyable {
-  private static final int MAX_TITLE_LINES = 4;
-  private static final int MAX_DESCRIPTION_LINES = 8;
+  private static final int MAX_TITLE_LINES = 2;
+  private static final int MAX_DESCRIPTION_LINES = 3;
 
   public static final int TYPE_VIDEO = 1;
   public static final int TYPE_ARTICLE = 2;
@@ -166,7 +167,7 @@ public class TGWebPage implements FileProgressComponent.SimpleListener, MediaWra
   public void buildLayout (int width) {
     this.availWidth = width;
 
-    int maxWidth = width - paddingLeft;
+    int maxWidth = width - paddingLeft - getCardPadding();
     height = 0;
 
     if (isAdvertisement) {
@@ -298,7 +299,7 @@ public class TGWebPage implements FileProgressComponent.SimpleListener, MediaWra
       buildHeader(linkPreview, maxWidth);
     }
 
-    if (linkPreview.showLargeMedia || mediaWrapper == null) {
+    if (needLargeMedia() || mediaWrapper == null) {
       int duration = Td.getDuration(linkPreview.type);
       if (duration != 0) {
         setDuration(Strings.buildDuration(duration));
@@ -379,6 +380,9 @@ public class TGWebPage implements FileProgressComponent.SimpleListener, MediaWra
       }
     }
     setViewProvider(viewProvider);
+    if (!isAdvertisement) {
+      height += cardBottomPadding;
+    }
     height += lineWidth;
   }
 
@@ -517,6 +521,19 @@ public class TGWebPage implements FileProgressComponent.SimpleListener, MediaWra
   private int imageX, imageY, imageWidth, imageHeight;
 
   private Text siteName, title, description;
+
+  // Large picture whenever Telegram allows it, unless the sender asked for a small one
+  private boolean needLargeMedia () {
+    if (linkPreview.showLargeMedia) {
+      return true;
+    }
+    return !isAdvertisement && linkPreview.hasLargeMedia && (linkPreviewOptions == null || !linkPreviewOptions.forceSmallMedia);
+  }
+
+  // Space between the content and the edge of the card, opposite to the accent line
+  private int getCardPadding () {
+    return isAdvertisement ? 0 : cardPadding;
+  }
 
   private boolean setSmallMedia () {
     TdApi.Sticker sticker = Td.getSticker(linkPreview.type);
@@ -683,9 +700,9 @@ public class TGWebPage implements FileProgressComponent.SimpleListener, MediaWra
   private void buildHeader (TdApi.LinkPreview linkPreview, int maxWidth) {
     final int textMaxWidth;
     int minHeight = 0;
-    if (!linkPreview.showLargeMedia && setSmallMedia()) {
+    if (!needLargeMedia() && setSmallMedia()) {
       textMaxWidth = maxWidth - imageMarginLeft - imageSize;
-      imageX = availWidth - imageSize;
+      imageX = availWidth - imageSize - getCardPadding();
       imageY = imageOffset;
       imageWidth = imageHeight = imageSize;
       minHeight = imageY + imageHeight + lineAdd;
@@ -711,7 +728,7 @@ public class TGWebPage implements FileProgressComponent.SimpleListener, MediaWra
 
       String actualSiteName = isTgWallpaper() ? Lang.getString(R.string.ChatBackground) : linkPreview.siteName;
 
-      siteName = new Text.Builder(actualSiteName, maxWidth, TGMessage.getTextStyleProvider(), parent.getChatAuthorColorSet())
+      siteName = new Text.Builder(actualSiteName, maxWidth, TGMessage.getLinkPreviewStyleProvider(), parent.getChatAuthorColorSet())
         .maxLineCount(2)
         .lineWidthProvider(provider)
         .textFlags(Text.FLAG_ALL_BOLD | (Lang.rtl() ? Text.FLAG_ALIGN_RIGHT : 0))
@@ -739,7 +756,7 @@ public class TGWebPage implements FileProgressComponent.SimpleListener, MediaWra
         }
       } : null;
 
-      title = new Text.Builder(linkPreview.title, maxWidth, TGMessage.getTextStyleProvider(), parent.getTextColorSet())
+      title = new Text.Builder(linkPreview.title, maxWidth, TGMessage.getLinkPreviewStyleProvider(), parent.getTextColorSet())
         .maxLineCount(TD.hasInstantView(linkPreview) ? -1 : MAX_TITLE_LINES).lineWidthProvider(provider)
         .textFlags(Text.FLAG_ALL_BOLD | (Lang.rtl() ? Text.FLAG_ALIGN_RIGHT : 0))
         .viewProvider(viewProvider)
@@ -767,7 +784,7 @@ public class TGWebPage implements FileProgressComponent.SimpleListener, MediaWra
         }
       } : null;
 
-      description = new Text.Builder(linkPreview.description.text, maxWidth, TGMessage.getTextStyleProvider(), parent.getTextColorSet())
+      description = new Text.Builder(linkPreview.description.text, maxWidth, TGMessage.getLinkPreviewStyleProvider(), parent.getTextColorSet())
         .maxLineCount(MAX_DESCRIPTION_LINES)
         .lineWidthProvider(provider)
         .viewProvider(viewProvider)
@@ -1039,7 +1056,7 @@ public class TGWebPage implements FileProgressComponent.SimpleListener, MediaWra
       rippleButtonY = height + Screen.dp(6f);
       height = rippleButtonY + TGInlineKeyboard.getButtonHeight();
       rippleButton = new TGInlineKeyboard(parent, false);
-      rippleButton.setCustom(icon, text, availWidth - paddingLeft, type != TYPE_TELEGRAM_AD, this);
+      rippleButton.setCustom(icon, text, availWidth - paddingLeft - getCardPadding(), type != TYPE_TELEGRAM_AD, this);
     }
   }
 
@@ -1200,29 +1217,37 @@ public class TGWebPage implements FileProgressComponent.SimpleListener, MediaWra
 
   private void drawHeader (Canvas c, int startX, int startY, int previewWidth, boolean rtl, ComplexReceiver textMediaReceiver) {
     RectF rectF = Paints.getRectF();
+    rectF.set(startX, startY, startX + previewWidth, startY + height);
+    final int lineColor = parent.getVerticalLineColor();
+    c.drawRoundRect(rectF, cardRadius, cardRadius, Paints.fillingPaint(ColorUtils.alphaColor(.1f, lineColor)));
+    // Accent line follows the rounded corners of the card
+    final int saveCount = c.save();
     if (rtl) {
-      rectF.set(startX + previewWidth - lineWidth, startY, startX + previewWidth, startY + height);
+      c.clipRect(startX + previewWidth - lineWidth, startY, startX + previewWidth, startY + height);
     } else {
-      rectF.set(startX, startY, startX + lineWidth, startY + height);
+      c.clipRect(startX, startY, startX + lineWidth, startY + height);
     }
-    c.drawRoundRect(rectF, lineWidth / 2, lineWidth / 2, Paints.fillingPaint(parent.getVerticalLineColor()));
+    c.drawRoundRect(rectF, cardRadius, cardRadius, Paints.fillingPaint(lineColor));
+    c.restoreToCount(saveCount);
+    final int textStart = rtl ? startX + cardPadding : startX + paddingLeft;
+    final int textEnd = rtl ? startX + previewWidth - paddingLeft : startX + previewWidth - cardPadding;
     int textY = 0;
     // int y = startY + titleOffset;
     if (siteName != null) {
       textY += Screen.dp(TEXT_PADDING_START);
-      siteName.draw(c, rtl ? startX : startX + paddingLeft, rtl ? startX + previewWidth - paddingLeft : startX + previewWidth, 0, startY + textY);
+      siteName.draw(c, textStart, textEnd, 0, startY + textY);
       textY += siteName.getHeight();
     }
     if (title != null) {
       if (textY > 0)
         textY += Screen.dp(TEXT_PADDING);
-      title.draw(c, rtl ? startX : startX + paddingLeft, rtl ? startX + previewWidth - paddingLeft : startX + previewWidth, 0, startY + textY);
+      title.draw(c, textStart, textEnd, 0, startY + textY);
       textY += title.getHeight();
     }
     if (description != null) {
       if (textY > 0)
         textY += Screen.dp(TEXT_PADDING);
-      description.draw(c, rtl ? startX : startX + paddingLeft, rtl ? startX + previewWidth - paddingLeft : startX + previewWidth, 0, startY + textY, null, 1f, textMediaReceiver);
+      description.draw(c, textStart, textEnd, 0, startY + textY, null, 1f, textMediaReceiver);
       textY += description.getHeight();
     }
   }
@@ -1234,7 +1259,7 @@ public class TGWebPage implements FileProgressComponent.SimpleListener, MediaWra
       drawHeader(c, startX, startY, previewWidth, rtl, textMediaReceiver);
     }
     if (component != null) {
-      component.draw(view, c, rtl ? startX : startX + paddingLeft, startY + componentY, preview, receiver, parent != null ? parent.getContentBackgroundColor() : 0, parent != null ? parent.getContentReplaceColor() : 0, alpha, 0f);
+      component.draw(view, c, rtl ? startX + getCardPadding() : startX + paddingLeft, startY + componentY, preview, receiver, parent != null ? parent.getContentBackgroundColor() : 0, parent != null ? parent.getContentReplaceColor() : 0, alpha, 0f);
     } else if (mediaWrapper != null) {
       final int imageX = rtl ? (startX + previewWidth - this.imageX - this.imageWidth) : startX + this.imageX;
       final int imageY = startY + this.imageY;
@@ -1270,7 +1295,7 @@ public class TGWebPage implements FileProgressComponent.SimpleListener, MediaWra
       if (type == TYPE_TELEGRAM_AD) {
         rippleButton.draw(view, c, startX, startY + rippleButtonY);
       } else {
-        rippleButton.draw(view, c, rtl ? startX : startX + paddingLeft, startY + rippleButtonY);
+        rippleButton.draw(view, c, rtl ? startX + getCardPadding() : startX + paddingLeft, startY + rippleButtonY);
       }
     }
   }
@@ -1284,7 +1309,7 @@ public class TGWebPage implements FileProgressComponent.SimpleListener, MediaWra
   }
 
   public int getWidth () {
-    return rippleButton != null ? availWidth : Math.max(simpleImageWidth != 0 ? simpleImageWidth + paddingLeft : 0, Math.max(component != null ? paddingLeft + component.getWidth() : 0, Math.max(siteName != null ? paddingLeft + siteName.getWidth() : 0, Math.max(mediaWrapper != null ? imageX + imageWidth : 0, Math.max(title != null ? paddingLeft + title.getWidth() : 0, description != null ? paddingLeft + description.getWidth() : 0)))));
+    return rippleButton != null ? availWidth : Math.min(availWidth, getCardPadding() + Math.max(simpleImageWidth != 0 ? simpleImageWidth + paddingLeft : 0, Math.max(component != null ? paddingLeft + component.getWidth() : 0, Math.max(siteName != null ? paddingLeft + siteName.getWidth() : 0, Math.max(mediaWrapper != null ? imageX + imageWidth : 0, Math.max(title != null ? paddingLeft + title.getWidth() : 0, description != null ? paddingLeft + description.getWidth() : 0))))));
   }
 
   public int getMaxWidth () {
@@ -1301,6 +1326,7 @@ public class TGWebPage implements FileProgressComponent.SimpleListener, MediaWra
   private static int imageMarginLeft, imageSize, imageOffset;
 
   private static int paddingLeft;
+  private static int cardPadding, cardBottomPadding, cardRadius;
   private static int lineWidth;
   private static int contentPadding;
 
@@ -1318,6 +1344,9 @@ public class TGWebPage implements FileProgressComponent.SimpleListener, MediaWra
     lineWidth = Screen.dp(3f);
     paddingLeft = Screen.dp(10f);
     contentPadding = Screen.dp(8f);
+    cardPadding = Screen.dp(8f);
+    cardBottomPadding = Screen.dp(4f);
+    cardRadius = Screen.dp(8f);
     durationMargin = Screen.dp(6f);
     durationPadding = Screen.dp(5f);
     durationHeight = Screen.dp(20f);

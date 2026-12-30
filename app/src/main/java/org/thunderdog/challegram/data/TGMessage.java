@@ -8282,6 +8282,17 @@ public abstract class TGMessage implements InvalidateContentProvider, TdlibDeleg
     return nameProvider;
   }
 
+  private static TextStyleProvider linkPreviewStyleProvider;
+
+  // Link previews use a smaller text than messages
+  public static TextStyleProvider getLinkPreviewStyleProvider () {
+    if (linkPreviewStyleProvider == null) {
+      linkPreviewStyleProvider = new TextStyleProvider(Fonts.newRobotoStorage()).setTextSizeDiff(-2f).setTextSize(Settings.instance().getChatFontSize()).setAllowSp(true);
+      Settings.instance().addChatFontSizeChangeListener(linkPreviewStyleProvider);
+    }
+    return linkPreviewStyleProvider;
+  }
+
   public static TextStyleProvider getTextStyleProvider () {
     if (styleProvider == null) {
       styleProvider = new TextStyleProvider(Fonts.newRobotoStorage()).setTextSize(Settings.instance().getChatFontSize()).setAllowSp(true);
