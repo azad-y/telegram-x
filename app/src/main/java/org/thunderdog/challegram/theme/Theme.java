@@ -241,6 +241,9 @@ public class Theme {
         return ColorId.themeClassic;
       case ThemeId.CYAN:
         return ColorId.themeCyan;
+      case ThemeId.MATERIAL_LIGHT:
+      case ThemeId.MATERIAL_DARK:
+        return ColorId.avatarViolet;
       case ThemeId.GREEN:
         return ColorId.themeGreen;
       case ThemeId.NIGHT_BLACK:

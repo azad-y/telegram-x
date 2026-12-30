@@ -10,4 +10,6 @@
   <string name="InstantViewTranslating">Translating…</string>
   <string name="InstantViewTranslateFailed">Translation failed.</string>
   <string name="RichMessageOpen">View full post</string>
+  <string name="ThemeMaterialLight">Material 3 light</string>
+  <string name="ThemeMaterialDark">Material 3 dark</string>
 </resources>

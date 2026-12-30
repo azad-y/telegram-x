@@ -22,6 +22,8 @@ import org.thunderdog.challegram.theme.builtin.ThemeClassic;
 import org.thunderdog.challegram.theme.builtin.ThemeCyan;
 import org.thunderdog.challegram.theme.builtin.ThemeDefault;
 import org.thunderdog.challegram.theme.builtin.ThemeGreen;
+import org.thunderdog.challegram.theme.builtin.ThemeMaterialDark;
+import org.thunderdog.challegram.theme.builtin.ThemeMaterialLight;
 import org.thunderdog.challegram.theme.builtin.ThemeNightBlack;
 import org.thunderdog.challegram.theme.builtin.ThemeNightBlue;
 import org.thunderdog.challegram.theme.builtin.ThemeOrange;
@@ -105,6 +107,10 @@ public class ThemeSet {
       case ThemeId.WHITE_BLACK:
         return new ThemeWhiteBlack();
 
+      case ThemeId.MATERIAL_LIGHT:
+        return new ThemeMaterial(new ThemeMaterialLight());
+      case ThemeId.MATERIAL_DARK:
+        return new ThemeMaterial(new ThemeMaterialDark());
       case ThemeId.NIGHT_BLUE:
         return new ThemeNightBlue();
       case ThemeId.NIGHT_BLACK:

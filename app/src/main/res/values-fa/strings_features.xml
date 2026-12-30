@@ -10,4 +10,6 @@
   <string name="InstantViewTranslating">در حال ترجمه…</string>
   <string name="InstantViewTranslateFailed">ترجمه ناموفق بود.</string>
   <string name="RichMessageOpen">مشاهده‌ی پست کامل</string>
+  <string name="ThemeMaterialLight">متریال ۳ روشن</string>
+  <string name="ThemeMaterialDark">متریال ۳ تیره</string>
 </resources>

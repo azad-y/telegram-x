@@ -89,6 +89,10 @@ public class ThemeManager implements FactorAnimator.Target, GlobalAccountListene
         break;
       case ThemeId.CLASSIC:
         return R.string.ThemeClassic;
+      case ThemeId.MATERIAL_LIGHT:
+        return R.string.ThemeMaterialLight;
+      case ThemeId.MATERIAL_DARK:
+        return R.string.ThemeMaterialDark;
       case ThemeId.BLUE:
         return R.string.ThemeBlue;
       case ThemeId.RED:
@@ -133,6 +137,8 @@ public class ThemeManager implements FactorAnimator.Target, GlobalAccountListene
 
   public List<ThemeInfo> getBuiltinThemes () {
     int[] builtInThemeIds = BuildConfig.DEBUG ? new int[] {
+      ThemeId.MATERIAL_LIGHT,
+      ThemeId.MATERIAL_DARK,
       ThemeId.CLASSIC,
       ThemeId.BLUE,
       ThemeId.RED,
@@ -145,6 +151,8 @@ public class ThemeManager implements FactorAnimator.Target, GlobalAccountListene
       ThemeId.BLACK_WHITE,
       ThemeId.WHITE_BLACK,
     } : new int[] {
+      ThemeId.MATERIAL_LIGHT,
+      ThemeId.MATERIAL_DARK,
       ThemeId.CLASSIC,
       ThemeId.BLUE,
       ThemeId.RED,
@@ -507,6 +515,8 @@ public class ThemeManager implements FactorAnimator.Target, GlobalAccountListene
       case ThemeId.RED:
       case ThemeId.WHITE_BLACK:
       case ThemeId.CLASSIC:
+      case ThemeId.MATERIAL_LIGHT:
+      case ThemeId.MATERIAL_DARK:
         return themeId;
 
       case ThemeId.TEMPORARY:
@@ -634,6 +644,8 @@ public class ThemeManager implements FactorAnimator.Target, GlobalAccountListene
       case ThemeId.PINK:
       case ThemeId.CYAN:
       case ThemeId.CLASSIC:
+      case ThemeId.MATERIAL_LIGHT:
+      case ThemeId.MATERIAL_DARK:
         return savedThemeId;
       default: {
         if (allowCustom) {

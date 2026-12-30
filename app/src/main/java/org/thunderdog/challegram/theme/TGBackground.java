@@ -243,6 +243,8 @@ public class TGBackground {
       case ThemeId.NONE:
         break;
 
+      case ThemeId.MATERIAL_LIGHT:
+      case ThemeId.MATERIAL_DARK:
       case ThemeId.BLACK_WHITE:
       case ThemeId.NIGHT_BLACK:
       case ThemeId.NIGHT_BLUE:

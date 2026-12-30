@@ -1,0 +1,36 @@
+!
+id: 12
+name: "Material Light"
+time: 1798550000
+@
+parentTheme: 1
+lightStatusBar: 1
+replaceShadowsWithSeparators: 1
+#
+filling, overlayFilling, chatBackground, headerBackground, headerLightBackground, circleButtonOverlay, circleButtonChat, statusBarLegacy, passcode: #FEF7FF
+background, iv_preBlockBackground, iv_chatLinkBackground: #F7F2FA
+chatKeyboard, notificationPlayer, unread, fileAttach, playerCoverPlaceholder, iv_textCodeBackground: #F3EDF7
+bubbleIn_background, chatKeyboardButton, fillingPressed, iv_textCodeBackgroundPressed: #ECE6F0
+separator, chatSeparator, shareSeparator, iv_separator, bubbleIn_separator, bubbleIn_outline, bubble_chatSeparator, inputInactive, seekEmpty, seekReady, sliderInactive, togglerInactiveBackground: #CAC4D0
+text, bubbleIn_text, iv_text, iv_header, iv_pageTitle, iv_textMarked, iv_textReference, headerText, headerLightText, headerIcon, headerLightIcon, headerButtonIcon, playerButton, drawerText, fillingActiveContent, bubbleIn_fillingActiveContent, blockQuoteText, blockQuoteLine, bubbleIn_blockQuoteText, bubbleIn_blockQuoteLine, iv_blockQuote, iv_blockQuoteLine, iv_pullQuote: #1D1B20
+textLight, background_text, background_textLight, icon, iconLight, background_icon, bubbleIn_time, textPlaceholder, iv_caption, iv_pageAuthor, iv_pageFooter, iv_pageSubtitle, iv_icon, headerTabInactiveText, circleButtonOverlayIcon, circleButtonChatIcon, playerCoverIcon, blockQuoteTextHidden: #49454F
+controlInactive, togglerInactive, chatListIcon, chatListMute: #79747E
+textLink, bubbleIn_textLink, iv_textLink, iv_textMarkedLink, iconActive, progress, bubbleIn_progress, controlActive, checkActive, sliderActive, togglerActive, togglerPositive, inputActive, chatSendButton, badge, ticks, ticksRead, chatListAction, chatListVerify, unreadText, messageAuthor, messageVerticalLine, profileSectionActive, profileSectionActiveContent, textNeutral, textSearchQueryHighlight, inlineText, inlineIcon, inlineOutline, promo, seekDone, playerButtonActive, notificationLink, headerTabActive, headerTabActiveText, headerBadge, introSectionActive, circleButtonRegular, circleButtonActive, circleButtonTheme, headerButton, file, waveformActive, bubbleIn_fillingPositive, bubbleIn_fillingPositive_overlay, messageSwipeBackground, messageCorrectFilling, messageCorrectChosenFilling, snackbarUpdate, fillingPositive: #6750A4
+badgeText, checkContent, controlContent, circleButtonRegularIcon, circleButtonActiveIcon, circleButtonThemeIcon, fileContent, bubbleIn_fillingPositiveContent, bubbleIn_fillingPositiveContent_overlay, promoContent, togglerPositiveContent, inlineContentActive, messageSwipeContent, messageCorrectFillingContent, messageCorrectChosenFillingContent, fillingPositiveContent, snackbarUpdateText, snackbarUpdateAction: #FFFFFF
+bubbleOut_background, togglerActiveBackground, togglerPositiveBackground, bubbleOut_fileContent, bubbleOut_fillingPositiveContent, bubbleOut_fillingPositiveContent_overlay, bubbleOut_chatCorrectFillingContent, bubbleOut_chatCorrectChosenFillingContent: #EADDFF
+bubbleOut_text, bubbleOut_time, bubbleOut_progress, bubbleOut_textLink, bubbleOut_ticks, bubbleOut_ticksRead, bubbleOut_messageAuthor, bubbleOut_chatVerticalLine, bubbleOut_inlineText, bubbleOut_inlineOutline, bubbleOut_inlineIcon, bubbleOut_file, bubbleOut_waveformActive, bubbleOut_fillingPositive, bubbleOut_fillingPositive_overlay, bubbleOut_chatCorrectFilling, bubbleOut_chatCorrectChosenFilling, bubbleOut_fillingActiveContent, bubbleOut_blockQuoteText, bubbleOut_blockQuoteLine, bubbleOut_codeBlockLine, bubbleOut_codeBlockBar, bubbleOut_separator: #21005D
+textSelectionHighlight: #6750A440
+textLinkPressHighlight: #6750A430
+bubbleIn_textLinkPressHighlight: #6750A430
+iv_textLinkPressHighlight: #6750A430
+bubbleOut_textLinkPressHighlight: #21005D30
+messageSelection: #6750A414
+bubble_messageSelection: #6750A433
+bubble_messageSelectionNoWallpaper: #6750A433
+fillingActive: #49454F1F
+bubbleIn_fillingActive: #49454F1F
+bubbleOut_fillingActive: #21005D1F
+bubbleOut_waveformInactive: #21005D40
+waveformInactive: #79747E60
+placeholder: #1D1B200C
+statusBar: #00000000
