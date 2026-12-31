@@ -208,6 +208,7 @@ import org.thunderdog.challegram.theme.ColorId;
 import org.thunderdog.challegram.theme.ColorState;
 import org.thunderdog.challegram.theme.TGBackground;
 import org.thunderdog.challegram.theme.Theme;
+import org.thunderdog.challegram.theme.ThemeMaterial;
 import me.vkryl.android.ViewUtils;
 import org.thunderdog.challegram.theme.MaterialShapes;
 import org.thunderdog.challegram.theme.ThemeManager;
@@ -1107,6 +1108,9 @@ public class MessagesController extends ViewController<MessagesController.Argume
     bottomShadowView.setAlignBottom();
     addThemeInvalidateListener(bottomShadowView);
     bottomShadowView.setId(R.id.msg_bottomShadow);
+    if (ThemeMaterial.isActive()) {
+      bottomShadowView.setAlpha(0f); // the rounded input field needs no divider
+    }
 
     params = new RelativeLayout.LayoutParams(Screen.dp(55f), Screen.dp(49f));
     params.addRule(RelativeLayout.ALIGN_PARENT_TOP);

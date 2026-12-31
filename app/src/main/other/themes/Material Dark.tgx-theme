@@ -1,7 +1,7 @@
 !
 id: 13
 name: "Material Dark"
-time: 1798700000
+time: 1798800000
 @
 parentTheme: 10
 replaceShadowsWithSeparators: 1
@@ -9,7 +9,6 @@ bubbleCorner: 20
 bubbleCornerMerged: 6
 bubbleCornerLegacy: 6
 bubbleDateCorner, dateCorner: 16
-imageCorner: 12
 #
 filling, overlayFilling, chatBackground, headerBackground, headerLightBackground, circleButtonOverlay, circleButtonChat, statusBarLegacy, passcode: #141218
 background, iv_preBlockBackground, iv_chatLinkBackground: #1D1B20
