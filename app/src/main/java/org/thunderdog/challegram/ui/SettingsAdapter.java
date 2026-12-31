@@ -68,7 +68,9 @@ import org.thunderdog.challegram.telegram.TdlibAccount;
 import org.thunderdog.challegram.telegram.TdlibDelegate;
 import org.thunderdog.challegram.telegram.TdlibManager;
 import org.thunderdog.challegram.theme.ColorId;
+import org.thunderdog.challegram.theme.MaterialCardDecoration;
 import org.thunderdog.challegram.theme.Theme;
+import org.thunderdog.challegram.theme.ThemeMaterial;
 import org.thunderdog.challegram.tool.Paints;
 import org.thunderdog.challegram.tool.Screen;
 import org.thunderdog.challegram.tool.UI;
@@ -250,11 +252,23 @@ public class SettingsAdapter extends RecyclerView.Adapter<SettingHolder> impleme
       TdlibManager.instance().dateManager().addListener(dateChangeListener);
     }
     parentViews.add(recyclerView);
+    if (ThemeMaterial.isActive()) {
+      if (cardDecoration == null) {
+        cardDecoration = new MaterialCardDecoration(this);
+      }
+      recyclerView.removeItemDecoration(cardDecoration);
+      recyclerView.addItemDecoration(cardDecoration);
+    }
   }
+
+  private MaterialCardDecoration cardDecoration;
 
   @Override
   public void onDetachedFromRecyclerView (RecyclerView recyclerView) {
     parentViews.remove(recyclerView);
+    if (cardDecoration != null) {
+      recyclerView.removeItemDecoration(cardDecoration);
+    }
     if (parentViews.isEmpty()) {
       TdlibManager.instance().dateManager().removeListener(dateChangeListener);
     }

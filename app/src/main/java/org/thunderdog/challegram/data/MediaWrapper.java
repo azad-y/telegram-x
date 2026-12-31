@@ -136,12 +136,18 @@ public class MediaWrapper implements FileProgressComponent.SimpleListener, FileP
   }, AnimatorUtils.DECELERATE_INTERPOLATOR, 180l);
 
   private boolean hideLoader;
+  private boolean noCornerFixes;
 
   private final BoolAnimator downloadedAnimator = new BoolAnimator(0, (id, factor, fraction, callee) -> {
     if (source != null) {
       source.postInvalidate();
     }
   }, AnimatorUtils.DECELERATE_INTERPOLATOR, 230l);
+
+  /** For media on a background other than the bubble, where the corner fix strokes would show up */
+  public void setNoCornerFixes () {
+    this.noCornerFixes = true;
+  }
 
   public MediaWrapper (BaseActivity context, Tdlib tdlib, @NonNull TdApi.MessagePhoto photo, long chatId, long messageId, @Nullable TGMessage source, boolean useHotStuff) {
     this(context, tdlib, photo.photo, chatId, messageId, source, useHotStuff, false);
@@ -1059,7 +1065,7 @@ public class MediaWrapper implements FileProgressComponent.SimpleListener, FileP
     if (clipped) {
       ViewSupport.restoreClipPath(c, saveCount);
 
-      if (source != null && roundings != 0) {
+      if (source != null && roundings != 0 && !noCornerFixes) {
         int radius = getRadius();
         TGMessage.drawCornerFixes(c, source, 1f, cellLeft, cellTop, cellRight, cellBottom,
           (roundings & ROUND_TOP_LEFT) != 0 ? radius : 0,

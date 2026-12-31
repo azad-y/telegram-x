@@ -963,6 +963,7 @@ public class TGWebPage implements FileProgressComponent.SimpleListener, MediaWra
   private void setMediaWrapper (MediaWrapper mediaWrapper) {
     MediaWrapper oldMediaWrapper = this.mediaWrapper;
     this.mediaWrapper = mediaWrapper;
+    mediaWrapper.setNoCornerFixes(); // the card is tinted, unlike the bubble
     if (oldMediaWrapper != null) {
       oldMediaWrapper.destroy();
     }
