@@ -71,6 +71,16 @@ public final class ThemeMaterial implements ThemeDelegate {
     colors.put(0x141218, ColorUtils.blendARGB(surface, 0xff000000, .35f) & 0x00ffffff);
   }
 
+  /** Whether Material 3 shapes should be used: a built-in Material theme or a custom theme based on it. */
+  public static boolean isActive () {
+    ThemeDelegate theme = ThemeManager.instance().currentTheme();
+    return isMaterial(theme.getId()) || isMaterial((int) theme.getProperty(PropertyId.PARENT_THEME));
+  }
+
+  private static boolean isMaterial (int themeId) {
+    return themeId == ThemeId.MATERIAL_LIGHT || themeId == ThemeId.MATERIAL_DARK;
+  }
+
   @Override
   public int getId () {
     return base.getId();

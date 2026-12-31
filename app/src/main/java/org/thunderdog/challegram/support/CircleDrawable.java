@@ -20,12 +20,20 @@ import android.os.Build;
 
 import androidx.annotation.NonNull;
 
+import org.thunderdog.challegram.theme.ThemeMaterial;
 import org.thunderdog.challegram.tool.Paints;
 import org.thunderdog.challegram.tool.Screen;
 
 public class CircleDrawable extends SimpleShapeDrawable {
   public CircleDrawable (int colorId, float size, boolean isPressed) {
     super(colorId, size, isPressed);
+  }
+
+  private float materialCorner;
+
+  /** Corner radius in dp used instead of a circle while a Material theme is active */
+  public void setMaterialCorner (float materialCorner) {
+    this.materialCorner = materialCorner;
   }
 
   @Override
@@ -36,6 +44,13 @@ public class CircleDrawable extends SimpleShapeDrawable {
     int radius = Screen.dp(size) / 2;
 
     final int color = getDrawColor();
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && materialCorner > 0f && ThemeMaterial.isActive()) {
+      if (color != 0) {
+        final int corner = Screen.dp(materialCorner);
+        c.drawRoundRect(centerX - radius, centerY - radius, centerX + radius, centerY + radius, corner, corner, Paints.fillingPaint(color));
+      }
+      return;
+    }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
       if (color != 0) {
         c.drawCircle(centerX, centerY, radius, Paints.fillingPaint(color));

@@ -107,6 +107,7 @@ public class OverlayButtonWrap extends FrameLayoutFix implements View.OnClickLis
 
     button = new CircleButton(getContext());
     button.init(resource, 56f, 4f, circleColorId, iconColorId);
+    button.setMaterialShape(56f, 4f, 16f);
     button.setCrossColorId(overlayColorId, overlayIconColorId);
     button.setId(id);
     button.setOnClickListener(this);
@@ -185,6 +186,7 @@ public class OverlayButtonWrap extends FrameLayoutFix implements View.OnClickLis
     CircleButton circleButton;
     circleButton = new CircleButton(getContext());
     circleButton.init(resource, 40f, 4f, background, colorId);
+    circleButton.setMaterialShape(40f, 4f, 12f);
     button = circleButton;
     /* else {
       AvatarView avatarView = new AvatarView(getContext());

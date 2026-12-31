@@ -14,6 +14,13 @@
  */
 package org.thunderdog.challegram.widget;
 
+import org.thunderdog.challegram.theme.ThemeMaterial;
+import org.thunderdog.challegram.support.CircleDrawable;
+import android.os.Build;
+import androidx.annotation.RequiresApi;
+import android.view.ViewOutlineProvider;
+import android.graphics.drawable.LayerDrawable;
+import android.graphics.Outline;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -145,6 +152,50 @@ public class CircleButton extends View implements FactorAnimator.Target, Reactio
     this.iconColorIsId = true;
     this.iconColor = iconColorId;
     RippleSupport.setCircleBackground(this, size, padding, backgroundColorId, needShadow, null);
+  }
+
+  private boolean outlineIsMaterial;
+  private float materialCorner;
+
+  /** Rounded square shape of Material 3 floating action buttons. Call after init(). */
+  public void setMaterialShape (float size, float padding, float corner) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
+      return;
+    }
+    Drawable background = getBackground();
+    if (background instanceof LayerDrawable) {
+      LayerDrawable layers = (LayerDrawable) background;
+      for (int i = 0; i < layers.getNumberOfLayers(); i++) {
+        if (layers.getDrawable(i) instanceof CircleDrawable) {
+          ((CircleDrawable) layers.getDrawable(i)).setMaterialCorner(corner);
+        }
+      }
+    }
+    materialCorner = corner;
+    outlineIsMaterial = ThemeMaterial.isActive();
+    setOutlineProvider(new ViewOutlineProvider() {
+      @Override
+      @RequiresApi(Build.VERSION_CODES.LOLLIPOP)
+      public void getOutline (View view, Outline outline) {
+        final int p = Screen.dp(padding);
+        final int s = Screen.dp(size);
+        if (ThemeMaterial.isActive()) {
+          outline.setRoundRect(p, p, p + s, p + s, Screen.dp(corner));
+        } else {
+          outline.setOval(p, p, p + s, p + s);
+        }
+      }
+    });
+  }
+
+  private void checkOutlineShape () {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && materialCorner > 0f) {
+      final boolean isMaterial = ThemeMaterial.isActive();
+      if (outlineIsMaterial != isMaterial) {
+        outlineIsMaterial = isMaterial;
+        invalidateOutline();
+      }
+    }
   }
 
   public void setCrossColorId (@ColorId int backgroundColorId, @ColorId int iconColorId) {
@@ -430,6 +481,7 @@ public class CircleButton extends View implements FactorAnimator.Target, Reactio
 
   @Override
   protected void onDraw (Canvas c) {
+    checkOutlineShape();
     int width = getMeasuredWidth();
     int height = getMeasuredHeight();
 
