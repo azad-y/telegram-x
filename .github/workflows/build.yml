@@ -111,6 +111,17 @@ jobs:
             "ndk;$(prop version.ndk_primary)" "cmake;$(prop version.cmake)"
           scripts/setup-rust.sh
 
+      # The build downloads this from media.xiph.org without retrying, and that server is not always reachable
+      - name: Download opus model
+        run: |
+          hash=$(grep -oE 'download_model\.sh "[0-9a-f]{64}"' app/jni/third_party/opus/autogen.sh | grep -oE '[0-9a-f]{64}')
+          dir="${GRADLE_USER_HOME:-$HOME/.gradle}/caches/tgx/opus"
+          file="opus_data-$hash.tar.gz"
+          mkdir -p "$dir"
+          curl -4 -fL --retry 10 --retry-delay 30 --retry-all-errors --connect-timeout 30 \
+            -o "$dir/$file" "https://media.xiph.org/opus/models/$file"
+          echo "$hash  $dir/$file" | sha256sum -c
+
       - name: Write signing configuration
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
