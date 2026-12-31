@@ -252,7 +252,9 @@ public class SettingsAdapter extends RecyclerView.Adapter<SettingHolder> impleme
       TdlibManager.instance().dateManager().addListener(dateChangeListener);
     }
     parentViews.add(recyclerView);
-    if (ThemeMaterial.isActive()) {
+    // Cards only make sense in vertical lists
+    final RecyclerView.LayoutManager layoutManager = recyclerView.getLayoutManager();
+    if (ThemeMaterial.isActive() && layoutManager instanceof LinearLayoutManager && ((LinearLayoutManager) layoutManager).getOrientation() == RecyclerView.VERTICAL) {
       if (cardDecoration == null) {
         cardDecoration = new MaterialCardDecoration(this);
       }
