@@ -35,4 +35,15 @@
     <item name="android:windowAnimationStyle">@null</item>
     <item name="android:windowActionBar">false</item>
   </style>
+
+  <style name="DialogThemeMaterialLight" parent="@android:Theme.Material.Light.Dialog.Alert">
+    <item name="android:fontFamily">@font/vazirmatn</item>
+    <item name="android:colorAccent">#6750A4</item>
+    <item name="android:textColorLink">#6750A4</item>
+  </style>
+  <style name="DialogThemeMaterialDark" parent="@android:Theme.Material.Dialog.Alert">
+    <item name="android:fontFamily">@font/vazirmatn</item>
+    <item name="android:colorAccent">#D0BCFF</item>
+    <item name="android:textColorLink">#D0BCFF</item>
+  </style>
 </resources>

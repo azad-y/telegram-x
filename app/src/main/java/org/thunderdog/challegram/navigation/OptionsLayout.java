@@ -14,6 +14,8 @@
  */
 package org.thunderdog.challegram.navigation;
 
+import org.thunderdog.challegram.theme.ThemeMaterial;
+import android.graphics.RectF;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
@@ -91,12 +93,23 @@ public class OptionsLayout extends LinearLayout implements Animated, RootFrameLa
     addView(textWrap, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
 
     ViewUtils.setBackground(this, new Drawable() {
+      private final RectF sheetRect = new RectF();
+
       @Override
       public void draw (@NonNull Canvas c) {
         View view = getChildAt(0);
         int height = view != null ? view.getMeasuredHeight() : 0;
-        if (height > 0)
-          c.drawRect(0, height, getMeasuredWidth(), getMeasuredHeight(), Paints.fillingPaint(forcedTheme != null ? forcedTheme.getColor(ColorId.filling) : Theme.getColor(ColorId.filling)));
+        if (height > 0) {
+          final int color = forcedTheme != null ? forcedTheme.getColor(ColorId.filling) : Theme.getColor(ColorId.filling);
+          if (forcedTheme == null && ThemeMaterial.isActive()) {
+            // Rounded top corners, the bottom ones stay outside of the view
+            final int radius = Screen.dp(24f);
+            sheetRect.set(0, height, getMeasuredWidth(), getMeasuredHeight() + radius);
+            c.drawRoundRect(sheetRect, radius, radius, Paints.fillingPaint(color));
+          } else {
+            c.drawRect(0, height, getMeasuredWidth(), getMeasuredHeight(), Paints.fillingPaint(color));
+          }
+        }
       }
 
       @Override

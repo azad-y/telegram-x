@@ -874,6 +874,9 @@ public class Theme {
   // Themes
 
   public static int dialogTheme () {
+    if (ThemeMaterial.isActive()) {
+      return isDark() ? R.style.DialogThemeMaterialDark : R.style.DialogThemeMaterialLight;
+    }
     return isDark() ? R.style.DialogThemeDark : R.style.DialogTheme;
   }
 

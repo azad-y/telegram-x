@@ -14,6 +14,11 @@
  */
 package org.thunderdog.challegram.navigation;
 
+import org.thunderdog.challegram.theme.ThemeMaterial;
+import android.os.Build;
+import android.graphics.drawable.InsetDrawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.Rect;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.PorterDuff;
@@ -127,6 +132,19 @@ public class MenuMoreWrap extends MenuMoreWrapAbstract implements Animated {
       drawable = ViewSupport.getDrawableFilter(getContext(), R.drawable.bg_popup_fixed, new PorterDuffColorFilter(forcedTheme.getColor(ColorId.overlayFilling), PorterDuff.Mode.MULTIPLY));
     } else {
       drawable = ViewSupport.getDrawableFilter(getContext(), R.drawable.bg_popup_fixed, new PorterDuffColorFilter(Theme.headerFloatBackgroundColor(), PorterDuff.Mode.MULTIPLY));
+    }
+    if (forcedTheme == null && ThemeMaterial.isActive()) {
+      // Keep the insets of the original popup background, but with Material 3 corners
+      Rect insets = new Rect();
+      drawable.getPadding(insets);
+      GradientDrawable shape = new GradientDrawable();
+      shape.setColor(0xffffffff);
+      shape.setCornerRadius(Screen.dp(12f));
+      shape.setColorFilter(new PorterDuffColorFilter(Theme.headerFloatBackgroundColor(), PorterDuff.Mode.MULTIPLY));
+      drawable = new InsetDrawable(shape, insets.left, insets.top, insets.right, insets.bottom);
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        setElevation(Screen.dp(3f));
+      }
     }
     ViewUtils.setBackground(this, drawable);
 

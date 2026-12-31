@@ -19,4 +19,7 @@
     <item name="android:windowAnimationStyle">@null</item>
     <item name="android:windowActionBar">false</item>
   </style>
+
+  <style name="DialogThemeMaterialLight" parent="@style/DialogTheme" />
+  <style name="DialogThemeMaterialDark" parent="@style/DialogThemeDark" />
 </resources>

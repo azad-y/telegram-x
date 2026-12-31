@@ -36,6 +36,7 @@ import org.thunderdog.challegram.core.Lang;
 import org.thunderdog.challegram.navigation.TooltipOverlayView;
 import org.thunderdog.challegram.theme.ColorId;
 import org.thunderdog.challegram.theme.Theme;
+import org.thunderdog.challegram.theme.ThemeMaterial;
 import org.thunderdog.challegram.tool.Drawables;
 import org.thunderdog.challegram.tool.Paints;
 import org.thunderdog.challegram.tool.Screen;
@@ -91,7 +92,12 @@ public class TogglerView extends View implements FactorAnimator.Target, TooltipO
             toBackgroundColor = Theme.togglerActiveFillingColor();
           }
           final boolean isDisabled = !useNegativeState && TogglerView.this.isDisabled();
-          c.drawRoundRect(fillingRect, fillRadius, fillRadius, Paints.fillingPaint(ColorUtils.fromToArgb(fromBackgroundColor, toBackgroundColor, isDisabled ? 0f : TogglerView.this.isEnabled.getFloatValue())));
+          final float factor = isDisabled ? 0f : TogglerView.this.isEnabled.getFloatValue();
+          if (!useNegativeState && ThemeMaterial.isActive()) {
+            drawMaterialTrack(c, factor);
+          } else {
+            c.drawRoundRect(fillingRect, fillRadius, fillRadius, Paints.fillingPaint(ColorUtils.fromToArgb(fromBackgroundColor, toBackgroundColor, factor)));
+          }
         }
 
         @Override
@@ -258,12 +264,30 @@ public class TogglerView extends View implements FactorAnimator.Target, TooltipO
     outRect.set((int) (origX - origRadius - bound), (int) (origY - origRadius - bound), (int) (origX + origRadius + bound), (int) (origY + origRadius + bound));
   }
 
+  private final RectF materialRect = new RectF();
+
+  // 42x24 dp track with an outline while turned off
+  private void drawMaterialTrack (Canvas c, float factor) {
+    materialRect.set(fillingRect);
+    materialRect.inset(-Screen.dp(4f), -Screen.dp(5f));
+    final float radius = materialRect.height() / 2f;
+    c.drawRoundRect(materialRect, radius, radius, Paints.fillingPaint(Theme.getColor(ColorId.togglerActive)));
+    if (factor < 1f) {
+      final int outline = Theme.getColor(ColorId.togglerInactive);
+      c.drawRoundRect(materialRect, radius, radius, Paints.fillingPaint(ColorUtils.alphaColor(1f - factor, outline)));
+      materialRect.inset(Screen.dp(2f), Screen.dp(2f));
+      final float innerRadius = materialRect.height() / 2f;
+      c.drawRoundRect(materialRect, innerRadius, innerRadius, Paints.fillingPaint(ColorUtils.alphaColor(1f - factor, Theme.getColor(ColorId.fillingPressed))));
+    }
+  }
+
   @Override
   public void onDraw (Canvas c) {
     final float factor = this.isEnabled.getFloatValue();
     updateOrigX();
     final int fromBackgroundColor, fromColor;
-    final int toBackgroundColor, toColor;
+    final int toBackgroundColor;
+    int toColor;
     int checkColor;
     if (useNegativeState) {
       fromBackgroundColor = Theme.getColor(ColorId.togglerNegativeBackground); // ThemeRed.getColor(ColorId.togglerFillingActive);
@@ -284,8 +308,13 @@ public class TogglerView extends View implements FactorAnimator.Target, TooltipO
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
       c.drawRoundRect(fillingRect, fillRadius, fillRadius, Paints.fillingPaint(ColorUtils.fromToArgb(fromBackgroundColor, toBackgroundColor, factor * (1f - disableFactor))));
     }
+    float thumbRadius = origRadius;
+    if (!useNegativeState && ThemeMaterial.isActive()) {
+      toColor = Theme.getColor(ColorId.togglerPositiveContent);
+      thumbRadius = Screen.dpf(6f) + Screen.dpf(3f) * factor * (1f - disableFactor);
+    }
     circlePaint.setColor(ColorUtils.fromToArgb(fromColor, toColor, factor * (1f - disableFactor)));
-    c.drawCircle(origX, origY, origRadius, circlePaint);
+    c.drawCircle(origX, origY, thumbRadius, circlePaint);
 
     if (showLock) {
       Drawables.draw(c, lockDrawable, origX - lockDrawable.getMinimumWidth() / 2f, origY - lockDrawable.getMinimumHeight() / 2f, Paints.getPorterDuffPaint(checkColor));

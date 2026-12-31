@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="DialogThemeMaterialLight" parent="@android:Theme.Material.Light.Dialog.Alert">
+    <item name="android:fontFamily">@font/vazirmatn</item>
+    <item name="android:colorAccent">@android:color/system_accent1_600</item>
+    <item name="android:textColorLink">@android:color/system_accent1_600</item>
+    <item name="android:dialogCornerRadius">28dp</item>
+  </style>
+  <style name="DialogThemeMaterialDark" parent="@android:Theme.Material.Dialog.Alert">
+    <item name="android:fontFamily">@font/vazirmatn</item>
+    <item name="android:colorAccent">@android:color/system_accent1_200</item>
+    <item name="android:textColorLink">@android:color/system_accent1_200</item>
+    <item name="android:dialogCornerRadius">28dp</item>
+  </style>
+</resources>
