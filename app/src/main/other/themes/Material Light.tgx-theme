@@ -1,11 +1,16 @@
 !
 id: 12
 name: "Material Light"
-time: 1798550000
+time: 1798700000
 @
 parentTheme: 1
 lightStatusBar: 1
 replaceShadowsWithSeparators: 1
+bubbleCorner: 20
+bubbleCornerMerged: 6
+bubbleCornerLegacy: 6
+bubbleDateCorner, dateCorner: 16
+imageCorner: 12
 #
 filling, overlayFilling, chatBackground, headerBackground, headerLightBackground, circleButtonOverlay, circleButtonChat, statusBarLegacy, passcode: #FEF7FF
 background, iv_preBlockBackground, iv_chatLinkBackground: #F7F2FA
