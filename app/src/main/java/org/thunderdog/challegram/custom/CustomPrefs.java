@@ -3,7 +3,7 @@ package org.thunderdog.challegram.custom;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-import org.thunderdog.challegram.tool.UI;
+import org.thunderdog.challegram.unsorted.AppContext;
 
 /**
  * Settings of the additions of this fork. Kept apart from the app's own storage,
@@ -21,7 +21,7 @@ public final class CustomPrefs {
   private CustomPrefs () { }
 
   private static SharedPreferences prefs () {
-    return UI.getAppContext().getSharedPreferences("customization", Context.MODE_PRIVATE);
+    return AppContext.get().getSharedPreferences("customization", Context.MODE_PRIVATE);
   }
 
   /** Grows every time a setting which changes theme colors is changed */
