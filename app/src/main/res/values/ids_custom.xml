@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <item type="id" name="controller_customization" />
+  <item type="id" name="controller_chatCustomization" />
+  <item type="id" name="btn_customization" />
+  <item type="id" name="btn_chatCustomization" />
+  <item type="id" name="btn_colorTheme" />
+  <item type="id" name="btn_colorThemeSystem" />
+  <item type="id" name="btn_colorThemeLight" />
+  <item type="id" name="btn_colorThemeDark" />
+  <item type="id" name="btn_dynamicColor" />
+  <item type="id" name="btn_accentColor" />
+  <item type="id" name="btn_inputStyle" />
+  <item type="id" name="btn_inputLeft" />
+  <item type="id" name="btn_inputRight" />
+  <item type="id" name="btn_fixLinkPreviews" />
+  <item type="id" name="btn_choice0" />
+  <item type="id" name="btn_choice1" />
+  <item type="id" name="btn_choice2" />
+  <item type="id" name="btn_choice3" />
+  <item type="id" name="btn_choice4" />
+  <item type="id" name="btn_choice5" />
+  <item type="id" name="btn_choice6" />
+  <item type="id" name="btn_choice7" />
+  <item type="id" name="btn_ivArticleText" />
+  <item type="id" name="btn_ivCopyLink" />
+  <item type="id" name="btn_ivShare" />
+  <item type="id" name="btn_ivOpenOriginal" />
+  <item type="id" name="btn_ivReload" />
+</resources>

@@ -1202,6 +1202,24 @@ public class EmojiLayout extends FrameLayoutFix implements ViewPager.OnPageChang
     }
   }
 
+  /** Opens the emoji page, or the page of stickers and GIFs */
+  public void showPage (boolean media) {
+    if (pager == null || (media && !allowMedia)) {
+      return;
+    }
+    pager.setCurrentItem(media ? 1 : 0, false);
+    if (media) {
+      ViewController<?> c = adapter.getCachedItem(1);
+      if (c != null) {
+        if (Settings.instance().getEmojiMediaSection() == EmojiMediaType.GIF) {
+          ((EmojiMediaListController) c).showGIFs();
+        } else {
+          ((EmojiMediaListController) c).showStickers();
+        }
+      }
+    }
+  }
+
   public Listener getListener () {
     return listener;
   }

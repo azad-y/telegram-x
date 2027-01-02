@@ -338,14 +338,6 @@ public class ChatsController extends TelegramViewController<ChatsController.Argu
               }
             }
           }
-          if (needSeparator) {
-            int separatorTop = view.getBottom() + offsetTop;
-            if (Lang.rtl()) {
-              c.drawRect(0, separatorTop, right - separatorLeft, separatorTop + separatorHeight, Paints.fillingPaint(separatorColor));
-            } else {
-              c.drawRect(separatorLeft, separatorTop, right, separatorTop + separatorHeight, Paints.fillingPaint(separatorColor));
-            }
-          }
         } else if (viewType == ChatsAdapter.VIEW_TYPE_SUGGESTED_CHATS) {
           offsetTop = (int) view.getTranslationY();
           right = view.getWidth();

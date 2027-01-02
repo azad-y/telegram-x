@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+  <string name="Customization">Customization</string>
+  <string name="CustomizationChats">Chats</string>
+  <string name="CustomizationColorTheme">Color theme</string>
+  <string name="ColorThemeSystem">System</string>
+  <string name="ColorThemeLight">Light</string>
+  <string name="ColorThemeDark">Dark</string>
+  <string name="ColorThemeOther">Another theme</string>
+  <string name="DynamicColor">Dynamic color</string>
+  <string name="AccentColor">Accent color</string>
+  <string name="AccentColorInfo">Dynamic color takes the colors of the wallpaper (Android 12 and later). These colors apply to the Material 3 themes.</string>
+  <string name="AccentDefault">Default</string>
+  <string name="AccentMonogram">MonoGram</string>
+  <string name="AccentSakura">Sakura</string>
+  <string name="AccentOcean">Ocean</string>
+  <string name="AccentForest">Forest</string>
+  <string name="CustomizationInputBar">Input bar</string>
+  <string name="InputStyle">Send button style</string>
+  <string name="InputStyleClassic">Telegram X</string>
+  <string name="InputStyleMaterial">Material</string>
+  <string name="InputStyleIos">iOS</string>
+  <string name="InputLeftButton">Left button</string>
+  <string name="InputRightButton">Attach button</string>
+  <string name="FixLinkPreviews">Fix link previews</string>
+  <string name="FixLinkPreviewsInfo">Previews of X, Bluesky, TikTok, Reddit and Pixiv links are made by third-party mirror websites. The text of the message does not change.</string>
+  <string name="ComposerNone">Nothing</string>
+  <string name="ComposerEmoji">Emoji</string>
+  <string name="ComposerStickers">Stickers</string>
+  <string name="ComposerGifs">GIFs</string>
+  <string name="ComposerAttach">Attachment menu</string>
+  <string name="ComposerPhotos">Photos and videos</string>
+  <string name="ComposerFile">File</string>
+  <string name="ComposerLocation">Location</string>
+  <string name="InstantViewTextReset">Reset</string>
+  <string name="InstantViewDone">Done</string>
+  <string name="InstantViewArticleText">Article text</string>
+  <string name="InstantViewCopyLink">Copy link</string>
+  <string name="InstantViewShare">Share</string>
+  <string name="InstantViewOpenOriginal">Open original article</string>
+  <string name="InstantViewReload">Reload</string>
+</resources>

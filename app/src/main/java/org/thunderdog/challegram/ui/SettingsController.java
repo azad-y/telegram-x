@@ -31,7 +31,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.drinkless.tdlib.TdApi;
-import org.thunderdog.challegram.security.ApiCredentials;
 import org.thunderdog.challegram.BuildConfig;
 import org.thunderdog.challegram.N;
 import org.thunderdog.challegram.R;
@@ -733,14 +732,8 @@ public class SettingsController extends ViewController<Void> implements
       items.add(new ListItem(ListItem.TYPE_SEPARATOR));
     }
     items.add(new ListItem(ListItem.TYPE_SETTING, R.id.btn_languageSettings, R.drawable.baseline_language_24, R.string.Language));
-    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
-      items.add(new ListItem(ListItem.TYPE_SEPARATOR));
-      items.add(new ListItem(ListItem.TYPE_SETTING, R.id.btn_calendarType, R.drawable.baseline_date_range_24, R.string.CalendarType));
-    }
-    if (ApiCredentials.isStored(context)) {
-      items.add(new ListItem(ListItem.TYPE_SEPARATOR));
-      items.add(new ListItem(ListItem.TYPE_SETTING, R.id.btn_removeApiCredentials, R.drawable.baseline_delete_24, R.string.ApiCredentialsRemove));
-    }
+    items.add(new ListItem(ListItem.TYPE_SEPARATOR));
+    items.add(new ListItem(ListItem.TYPE_SETTING, R.id.btn_customization, R.drawable.baseline_tune_24, R.string.Customization));
     items.add(new ListItem(ListItem.TYPE_SHADOW_BOTTOM));
 
     items.add(new ListItem(ListItem.TYPE_SHADOW_TOP));
@@ -1266,18 +1259,8 @@ public class SettingsController extends ViewController<Void> implements
         }
         return true;
       });
-    } else if (viewId == R.id.btn_calendarType) {
-      showOptions(Lang.getString(R.string.CalendarType), new int[] {R.id.btn_calendarJalali, R.id.btn_calendarGregorian}, new String[] {Lang.getString(R.string.CalendarJalali), Lang.getString(R.string.CalendarGregorian)}, null, null, (itemView, id) -> {
-        org.thunderdog.challegram.util.JalaliCalendar.setEnabled(id == R.id.btn_calendarJalali);
-        Lang.clearDateFormats();
-        UI.showToast(R.string.CalendarChanged, android.widget.Toast.LENGTH_LONG);
-        return true;
-      });
-    } else if (viewId == R.id.btn_removeApiCredentials) {
-      showConfirm(Lang.getString(R.string.ApiCredentialsRemoveConfirm), Lang.getString(R.string.ApiCredentialsRemove), () -> {
-        ApiCredentials.delete(context);
-        UI.showToast(R.string.ApiCredentialsRemoved, android.widget.Toast.LENGTH_LONG);
-      });
+    } else if (viewId == R.id.btn_customization) {
+      navigateTo(new CustomizationController(context, tdlib));
     } else if (viewId == R.id.btn_languageSettings) {
       navigateTo(new SettingsLanguageController(context, tdlib));
     } else if (viewId == R.id.btn_notificationSettings) {

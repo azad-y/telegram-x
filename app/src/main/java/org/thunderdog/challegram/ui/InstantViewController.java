@@ -14,6 +14,9 @@
  */
 package org.thunderdog.challegram.ui;
 
+import android.text.TextUtils;
+import org.thunderdog.challegram.tool.Intents;
+import org.thunderdog.challegram.custom.InstantViewSheets;
 import tgx.td.TdConstants;
 import android.content.Context;
 import android.graphics.Canvas;
@@ -167,46 +170,104 @@ public class InstantViewController extends ViewController<InstantViewController.
   private void showReadingOptions () {
     List<Integer> ids = new ArrayList<>();
     List<String> titles = new ArrayList<>();
-    ids.add(R.id.btn_ivTextSize);
-    titles.add(Lang.getString(R.string.InstantViewTextSize));
+    List<Integer> icons = new ArrayList<>();
+    final boolean isLocal = getArgumentsStrict().isLocal;
+    addReadingOption(ids, titles, icons, R.id.btn_ivTextSize, R.string.InstantViewTextSize, R.drawable.baseline_tune_24);
+    addReadingOption(ids, titles, icons, R.id.btn_ivArticleText, R.string.InstantViewArticleText, R.drawable.baseline_insert_drive_file_24);
     if (isTranslated) {
-      ids.add(R.id.btn_ivShowOriginal);
-      titles.add(Lang.getString(R.string.InstantViewShowOriginal));
+      addReadingOption(ids, titles, icons, R.id.btn_ivShowOriginal, R.string.InstantViewShowOriginal, R.drawable.baseline_translate_24);
     } else {
-      ids.add(R.id.btn_ivTranslateTelegram);
-      titles.add(Lang.getString(R.string.InstantViewTranslateTelegram));
+      addReadingOption(ids, titles, icons, R.id.btn_ivTranslateTelegram, R.string.InstantViewTranslateTelegram, R.drawable.baseline_translate_24);
+    }
+    if (!isLocal) {
+      addReadingOption(ids, titles, icons, R.id.btn_ivCopyLink, R.string.InstantViewCopyLink, R.drawable.baseline_link_24);
+      addReadingOption(ids, titles, icons, R.id.btn_ivShare, R.string.InstantViewShare, R.drawable.baseline_share_arrow_24);
+      addReadingOption(ids, titles, icons, R.id.btn_ivOpenOriginal, R.string.InstantViewOpenOriginal, R.drawable.baseline_open_in_browser_24);
+      addReadingOption(ids, titles, icons, R.id.btn_ivReload, R.string.InstantViewReload, R.drawable.baseline_sync_24);
     }
     int[] idArray = new int[ids.size()];
+    int[] iconArray = new int[ids.size()];
     for (int i = 0; i < idArray.length; i++) {
       idArray[i] = ids.get(i);
+      iconArray[i] = icons.get(i);
     }
-    showOptions(null, idArray, titles.toArray(new String[0]), null, null, (itemView, id) -> {
+    showOptions(null, idArray, titles.toArray(new String[0]), null, iconArray, (itemView, id) -> {
       if (id == R.id.btn_ivTextSize) {
-        UI.post(this::showTextSizeOptions, 300);
+        UI.post(this::showTextSizeSheet, 300);
+      } else if (id == R.id.btn_ivArticleText) {
+        UI.post(this::showArticleTextSheet, 300);
       } else if (id == R.id.btn_ivShowOriginal) {
         showTranslation(false);
       } else if (id == R.id.btn_ivTranslateTelegram) {
         translate();
+      } else if (id == R.id.btn_ivCopyLink) {
+        UI.copyText(getUrl(), R.string.CopiedText);
+      } else if (id == R.id.btn_ivShare) {
+        Intents.shareText(getUrl());
+      } else if (id == R.id.btn_ivOpenOriginal) {
+        Intents.openUriInBrowser(Uri.parse(getUrl()));
+      } else if (id == R.id.btn_ivReload) {
+        reload();
       }
       return true;
     });
   }
 
-  private void showTextSizeOptions () {
+  private static void addReadingOption (List<Integer> ids, List<String> titles, List<Integer> icons, int id, int title, int icon) {
+    ids.add(id);
+    titles.add(Lang.getString(title));
+    icons.add(icon);
+  }
+
+  private void showTextSizeSheet () {
     if (isDestroyed()) {
       return;
     }
-    int[] ids = {R.id.btn_ivSize80, R.id.btn_ivSize100, R.id.btn_ivSize120, R.id.btn_ivSize140};
-    float[] scales = {.8f, 1f, 1.2f, 1.4f};
-    showOptions(Lang.getString(R.string.InstantViewTextSize), ids, new String[] {"80%", "100%", "120%", "140%"}, null, null, (itemView, id) -> {
-      for (int i = 0; i < ids.length; i++) {
-        if (ids[i] == id) {
-          PageBlockRichText.setTextScale(scales[i]);
-          rebuildCells();
-        }
+    String previewText = getArgumentsStrict().linkPreview.title;
+    // A paragraph of the article shows the size better than its title
+    for (String text : new InstantViewTranslation(getArgumentsStrict().instantView).texts()) {
+      if (text.length() >= 80) {
+        previewText = text;
+        break;
       }
-      return true;
+    }
+    InstantViewSheets.showTextSize(context, PageBlockRichText.getTextScale(), previewText, scale -> {
+      if (!isDestroyed()) {
+        PageBlockRichText.setTextScale(scale);
+        rebuildCells();
+      }
     });
+  }
+
+  private void showArticleTextSheet () {
+    if (isDestroyed()) {
+      return;
+    }
+    // The text as shown now: translated, if the translation is on
+    List<String> texts = new InstantViewTranslation(getArgumentsStrict().instantView).texts();
+    if (!texts.isEmpty()) {
+      InstantViewSheets.showArticleText(context, TextUtils.join("\n\n", texts));
+    }
+  }
+
+  private boolean isReloading;
+
+  private void reload () {
+    if (isReloading || isTranslating) {
+      return;
+    }
+    isReloading = true;
+    tdlib.send(new TdApi.GetWebPageInstantView(getUrl(), false), (instantView, error) -> runOnUiThreadOptional(() -> {
+      isReloading = false;
+      if (error != null) {
+        UI.showError(error);
+      } else if (TD.hasInstantView(instantView.version)) {
+        translation = null;
+        isTranslated = false;
+        getArgumentsStrict().instantView = instantView;
+        rebuildCells();
+      }
+    }));
   }
 
   private void translate () {

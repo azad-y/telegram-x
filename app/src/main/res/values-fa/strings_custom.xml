@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+  <string name="Customization">شخصی‌سازی</string>
+  <string name="CustomizationChats">گفتگو</string>
+  <string name="CustomizationColorTheme">تم رنگی</string>
+  <string name="ColorThemeSystem">سیستم</string>
+  <string name="ColorThemeLight">روشن</string>
+  <string name="ColorThemeDark">تیره</string>
+  <string name="ColorThemeOther">پوسته‌ی دیگر</string>
+  <string name="DynamicColor">رنگ پویا</string>
+  <string name="AccentColor">رنگ تأکیدی</string>
+  <string name="AccentColorInfo">رنگ پویا از رنگ‌های تصویر زمینه استفاده می‌کند (اندروید ۱۲ به بالا). این رنگ‌ها روی پوسته‌های متریال ۳ اعمال می‌شوند.</string>
+  <string name="AccentDefault">پیش‌فرض</string>
+  <string name="AccentMonogram">مونوگرام</string>
+  <string name="AccentSakura">ساکورا</string>
+  <string name="AccentOcean">اقیانوس</string>
+  <string name="AccentForest">جنگل</string>
+  <string name="CustomizationInputBar">نوار ورودی</string>
+  <string name="InputStyle">سبک دکمه‌ی ارسال</string>
+  <string name="InputStyleClassic">تلگرام اکس</string>
+  <string name="InputStyleMaterial">متریال</string>
+  <string name="InputStyleIos">iOS</string>
+  <string name="InputLeftButton">دکمه‌ی چپ</string>
+  <string name="InputRightButton">دکمه‌ی پیوست</string>
+  <string name="FixLinkPreviews">اصلاح پیش‌نمایش پیوندها</string>
+  <string name="FixLinkPreviewsInfo">پیش‌نمایش پیوندهای X، Bluesky، TikTok، Reddit و Pixiv از سایت‌های واسطه‌ی شخص ثالث گرفته می‌شود. متن پیام تغییر نمی‌کند.</string>
+  <string name="ComposerNone">هیچ</string>
+  <string name="ComposerEmoji">ایموجی</string>
+  <string name="ComposerStickers">استیکرها</string>
+  <string name="ComposerGifs">GIFها</string>
+  <string name="ComposerAttach">منوی پیوست</string>
+  <string name="ComposerPhotos">عکس‌ها و ویدیوها</string>
+  <string name="ComposerFile">فایل</string>
+  <string name="ComposerLocation">موقعیت مکانی</string>
+  <string name="InstantViewTextReset">بازنشانی</string>
+  <string name="InstantViewDone">تمام</string>
+  <string name="InstantViewArticleText">متن مقاله</string>
+  <string name="InstantViewCopyLink">کپی پیوند</string>
+  <string name="InstantViewShare">اشتراک‌گذاری</string>
+  <string name="InstantViewOpenOriginal">باز کردن اصل مقاله</string>
+  <string name="InstantViewReload">بارگذاری مجدد</string>
+</resources>

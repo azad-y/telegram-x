@@ -1,5 +1,6 @@
 package org.thunderdog.challegram.theme;
 
+import org.thunderdog.challegram.custom.CustomPrefs;
 import android.content.Context;
 import android.os.Build;
 import android.util.SparseIntArray;
@@ -20,12 +21,56 @@ public final class ThemeMaterial implements ThemeDelegate {
 
   public ThemeMaterial (ThemeDelegate base) {
     this.base = base;
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+  }
+
+  private int generation = -1;
+
+  private void fillColors () {
+    generation = CustomPrefs.colorGeneration();
+    colors.clear();
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && CustomPrefs.dynamicColor()) {
       if (base.isDark()) {
         fillDark(UI.getContext());
       } else {
         fillLight(UI.getContext());
       }
+    } else {
+      fillAccent(CustomPrefs.accent());
+    }
+  }
+
+  // Accent colors of MonoGram: primary and secondary, for light and dark themes
+  private static final int[][] ACCENTS = {
+    {0x006A8C, 0x77D1F5, 0x4D616C, 0xB5CAD6},
+    {0x984061, 0xFFB0CB, 0x765565, 0xE5BDCF},
+    {0x006780, 0x65D5F3, 0x4A626B, 0xB1CBD5},
+    {0x356A3D, 0x9BD5A0, 0x54634B, 0xBCCCAF}
+  };
+
+  private void mix (int baseline, int color, int with, float ratio) {
+    colors.put(baseline, ColorUtils.blendARGB(0xff000000 | color, 0xff000000 | with, ratio) & 0x00ffffff);
+  }
+
+  private void fillAccent (int accent) {
+    if (accent <= CustomPrefs.ACCENT_DEFAULT || accent > ACCENTS.length) {
+      return;
+    }
+    final int[] palette = ACCENTS[accent - 1];
+    if (base.isDark()) {
+      final int primary = palette[1], secondary = palette[3];
+      mix(0xD0BCFF, primary, primary, 0f);
+      mix(0x381E72, primary, 0x000000, .65f);
+      mix(0x4F378B, primary, 0x000000, .5f);
+      mix(0xEADDFF, primary, 0xffffff, .5f);
+      mix(0x4A4458, secondary, 0x000000, .6f);
+      mix(0xE8DEF8, secondary, 0xffffff, .5f);
+    } else {
+      final int primary = palette[0], secondary = palette[2];
+      mix(0x6750A4, primary, primary, 0f);
+      mix(0xEADDFF, primary, 0xffffff, .82f);
+      mix(0x21005D, primary, 0x000000, .6f);
+      mix(0xE8DEF8, secondary, 0xffffff, .82f);
+      mix(0x1D192B, secondary, 0x000000, .7f);
     }
   }
 
@@ -89,6 +134,9 @@ public final class ThemeMaterial implements ThemeDelegate {
   @ColorInt
   @Override
   public int getColor (int colorId) {
+    if (generation != CustomPrefs.colorGeneration()) {
+      fillColors();
+    }
     int color = base.getColor(colorId);
     int index = colors.indexOfKey(color & 0x00ffffff);
     return index >= 0 ? (color & 0xff000000) | colors.valueAt(index) : color;

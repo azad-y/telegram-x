@@ -14,6 +14,9 @@
  */
 package org.thunderdog.challegram.ui;
 
+import org.thunderdog.challegram.custom.LinkPreviewFixer;
+import org.thunderdog.challegram.custom.ComposerAction;
+import org.thunderdog.challegram.custom.CustomPrefs;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
@@ -1123,7 +1126,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
     emojiButton = new ImageView(context);
     emojiButton.setId(R.id.msg_emoji);
     emojiButton.setScaleType(ImageView.ScaleType.CENTER);
-    emojiButton.setImageResource(EmojiLayout.getTargetIcon(true));
+    emojiButton.setImageResource(leftButtonIcon());
     emojiButton.setColorFilter(Theme.iconColor());
     addThemeFilterListener(emojiButton, ColorId.icon);
     emojiButton.setOnClickListener(this);
@@ -2098,10 +2101,15 @@ public class MessagesController extends ViewController<MessagesController.Argume
     } else if (viewId == R.id.btn_chatAction) {
       processChatAction();
     } else if (viewId == R.id.msg_emoji) {
-      toggleEmojiKeyboard();
+      if (emojiShown) {
+        closeEmojiKeyboard();
+      } else if (textInputHasSelection) {
+        toggleEmojiKeyboard();
+      } else {
+        runComposerAction(CustomPrefs.leftAction());
+      }
     } else if (viewId == R.id.msg_attach) {
-      hideBottomHint();
-      openMediaView(false, false);
+      runComposerAction(CustomPrefs.rightAction());
     } else if (viewId == R.id.msg_send) {
       if (!leaveInlineMode()) {
         if (inputView != null && !isSelfChat() && !tdlib.hasPremium() && inputView.hasOnlyPremiumFeatures()) {
@@ -2916,6 +2924,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
       }
     }
     ignoreDraftLoad = false;
+    applyComposerPrefs();
     discardAttachedFiles(false);
     updateBottomBar(false);
 
@@ -4059,6 +4068,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
   @Override
   public void onFocus () {
     super.onFocus();
+    applyComposerPrefs();
     if (promptDraftPrefillOnFocus) {
       promptDraftPrefillOnFocus = false;
       fillDraft(this.fillDraft, true);
@@ -8958,6 +8968,62 @@ public class MessagesController extends ViewController<MessagesController.Argume
 
   private boolean emojiShown, emojiState;
 
+  private @DrawableRes int leftButtonIcon () {
+    final int action = CustomPrefs.leftAction();
+    // With selected text the button opens the formatting panel, whatever action is chosen
+    return textInputHasSelection || action == ComposerAction.EMOJI || action == ComposerAction.NONE ? getTargetIcon(true) : ComposerAction.iconRes(action);
+  }
+
+  private void applyComposerPrefs () {
+    if (emojiButton == null || mediaButton == null || sendButton == null) {
+      return;
+    }
+    if (!emojiShown) {
+      emojiButton.setImageResource(leftButtonIcon());
+    }
+    final int action = CustomPrefs.rightAction();
+    if (action == ComposerAction.NONE) {
+      mediaButton.setVisibility(View.GONE);
+    } else {
+      mediaButton.setVisibility(View.VISIBLE);
+      mediaButton.setImageResource(ComposerAction.iconRes(action));
+    }
+    sendButton.setStyle(CustomPrefs.inputStyle());
+  }
+
+  private void runComposerAction (int action) {
+    switch (action) {
+      case ComposerAction.EMOJI:
+        toggleEmojiKeyboard();
+        break;
+      case ComposerAction.STICKERS:
+      case ComposerAction.GIFS:
+        if (emojiShown) {
+          closeEmojiKeyboard();
+        } else {
+          Settings.instance().setEmojiMediaSection(action == ComposerAction.GIFS ? EmojiMediaType.GIF : EmojiMediaType.STICKER);
+          openEmojiKeyboard();
+          if (emojiLayout != null) {
+            emojiLayout.showPage(true);
+          }
+        }
+        break;
+      case ComposerAction.ATTACH:
+        hideBottomHint();
+        openMediaView(false, false);
+        break;
+      case ComposerAction.PHOTOS:
+      case ComposerAction.FILE:
+      case ComposerAction.LOCATION:
+        hideBottomHint();
+        openMediaSection = action == ComposerAction.FILE ? 1 : action == ComposerAction.LOCATION ? 3 : 2;
+        openMediaView(false, false);
+        break;
+    }
+  }
+
+  private int openMediaSection = -1;
+
   private void toggleEmojiKeyboard () {
     if (emojiShown) {
       closeEmojiKeyboard();
@@ -9080,7 +9146,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
         emojiKeyboardFrameLayout.setVisible(false);
       }
       setEmojiShown(false, false);
-      emojiButton.setImageResource(getTargetIcon(true));
+      emojiButton.setImageResource(leftButtonIcon());
     }
   }
 
@@ -9097,7 +9163,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
         emojiKeyboardFrameLayout.showKeyboard(inputView);
       }
       setEmojiShown(false, true);
-      emojiButton.setImageResource(getTargetIcon(true));
+      emojiButton.setImageResource(leftButtonIcon());
     }
   }
 
@@ -10031,6 +10097,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
     final TdApi.LinkPreviewOptions linkPreviewOptions = allowLinkPreview ? obtainLinkPreviewOptions(false) : new TdApi.LinkPreviewOptions(
       true, "", false, false, false
     );
+    LinkPreviewFixer.apply(linkPreviewOptions, msg.text);
     final TdApi.MessageTopic topicId = getMessageTopicId(replyInfo);
 
     TdApi.InputMessageContent content;
@@ -10466,6 +10533,8 @@ public class MessagesController extends ViewController<MessagesController.Argume
     final MediaLayout mediaLayout;
 
     mediaLayout = new MediaLayout(this);
+    mediaLayout.setInitialSection(openMediaSection);
+    openMediaSection = -1;
     mediaLayout.initDefault(this);
     if (noMedia) {
       mediaLayout.setNoMediaAccess();
@@ -12904,7 +12973,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
   public void onInputSelectionExistChanged (InputView v, boolean hasSelection) {
     textInputHasSelection = hasSelection;
     if (!emojiShown) {
-      emojiButton.setImageResource(getTargetIcon(true));
+      emojiButton.setImageResource(leftButtonIcon());
     }
   }
 

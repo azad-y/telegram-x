@@ -14,6 +14,7 @@
  */
 package org.thunderdog.challegram.widget;
 
+import org.thunderdog.challegram.custom.CustomPrefs;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -120,6 +121,35 @@ public class SendButton extends View implements FactorAnimator.Target, TooltipOv
     setInInlineProgress(inInlineProgress);
   }
 
+  private int style = CustomPrefs.INPUT_CLASSIC;
+  private Drawable arrowIcon;
+
+  /** Filled send button of the Material and iOS input styles */
+  public void setStyle (int style) {
+    if (this.style != style) {
+      this.style = style;
+      invalidate();
+    }
+  }
+
+  private void drawFilled (Canvas c, int cx, int cy, float alpha) {
+    if (arrowIcon == null) {
+      arrowIcon = Drawables.get(getResources(), R.drawable.baseline_arrow_upward_24);
+    }
+    final float factor = slowModeCounterController != null && slowModeCounterController.getSlowModeDelayProgress() != 1f ? .4f : 1f;
+    final int color = ColorUtils.color((int) (255f * alpha * factor), Theme.chatSendButtonColor());
+    final int radius = Screen.dp(style == CustomPrefs.INPUT_IOS ? 16f : 19f);
+    final RectF rectF = Paints.getRectF();
+    rectF.set(cx - radius, cy - radius, cx + radius, cy + radius);
+    final int corner = style == CustomPrefs.INPUT_IOS ? radius : Screen.dp(12f);
+    c.drawRoundRect(rectF, corner, corner, Paints.fillingPaint(color));
+    final Paint paint = Paints.getPorterDuffPaint(Theme.getColor(ColorId.fillingPositiveContent));
+    final int paintAlpha = paint.getAlpha();
+    paint.setAlpha((int) (255f * alpha));
+    Drawables.draw(c, arrowIcon, cx - arrowIcon.getMinimumWidth() / 2f, cy - arrowIcon.getMinimumHeight() / 2f, paint);
+    paint.setAlpha(paintAlpha);
+  }
+
   @Override
   protected void onDraw (Canvas c) {
     final int cx = getMeasuredWidth() / 2;
@@ -131,7 +161,9 @@ public class SendButton extends View implements FactorAnimator.Target, TooltipOv
     final float editFactor = inEditModeAnimator.getFloatValue();
 
     if (sendScale > 0f) {
-      if (editFactor != 1f) {
+      if (editFactor != 1f && style != CustomPrefs.INPUT_CLASSIC) {
+        drawFilled(c, cx, cy, (1f - editFactor) * sendScale);
+      } else if (editFactor != 1f) {
         final Paint paint = Paints.getSendButtonPaint();
         final Paint paintBg = PorterDuffPaint.get(ColorId.iconLight);
         final int sourceAlpha = Color.alpha(Theme.chatSendButtonColor());

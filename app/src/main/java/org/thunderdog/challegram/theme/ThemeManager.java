@@ -464,6 +464,11 @@ public class ThemeManager implements FactorAnimator.Target, GlobalAccountListene
     }
   }
 
+  /** Repaints everything after colors of the current theme changed in place */
+  public void notifyColorsChanged () {
+    notifyThemeColorsChanged(false, null);
+  }
+
   public void notifyAutoNightModeChanged (int autoNightMode) {
     for (ThemeChangeListener listener : themeChangeListeners) {
       listener.onThemeAutoNightModeChanged(autoNightMode);

@@ -212,6 +212,13 @@ public class MediaLayout extends FrameLayoutFix implements
     boolean needBottomBar ();
   }
 
+  private int initialSection = -1;
+
+  /** Section opened by the default layout: 0 contacts, 1 files, 2 gallery, 3 location, 4 inline bots */
+  public void setInitialSection (int section) {
+    this.initialSection = section;
+  }
+
   public void init (int mode, MessagesController target) {
     this.mode = mode;
     this.target = target;
@@ -267,7 +274,7 @@ public class MediaLayout extends FrameLayoutFix implements
               new MediaBottomBar.BarItem(R.drawable.deproko_baseline_bots_24, R.string.InlineBot, ColorId.attachInlineBot)
           };
         }
-        index = 2;
+        index = initialSection >= 0 && initialSection < items.length ? (rtl ? items.length - initialSection - 1 : initialSection) : 2;
         mode = MODE_DEFAULT;
         break;
       }
